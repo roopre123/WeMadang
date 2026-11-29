@@ -8,7 +8,10 @@ import AppModal from '@/components/AppModal.vue'
 import LoginConfirmModal from '@/components/LoginConfirmModal.vue'
 
 import { useAuthStore } from '@/stores/auth'
+import { useLayoutStore } from '@/stores/layout'
+
 const auth = useAuthStore()
+const layout = useLayoutStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -45,9 +48,9 @@ function onLoginQueryChange(v: unknown) {
   if (v === 'fail') showToast('로그인에 실패했어요', 'error')
   if (v) {
     // 현재 주소의 ? 를 복사 이후에 login 결과만 지운다. 그걸 다시 주소로 변경한다
-    const query = {...route.query}
+    const query = { ...route.query }
     delete query.login
-    router.replace({query})
+    router.replace({ query })
   }
 }
 
@@ -58,8 +61,7 @@ async function onLogout() {
   if (ok) {
     showToast('로그아웃했어요.', 'success')
     if (route.meta.requiresAuth) router.replace('/games')
-  }
-  else showToast('로그아웃에 실패했어요.', 'error')
+  } else showToast('로그아웃에 실패했어요.', 'error')
 }
 
 function onNavigate(menu: string) {
@@ -81,6 +83,7 @@ function onNavigate(menu: string) {
       @login="auth.login"
       @logout="onLogout"
       @navigate="onNavigate"
+      :wide="layout.wide && layout.panelShown"
     />
 
     <main class="app-main">
@@ -97,7 +100,7 @@ function onNavigate(menu: string) {
       </RouterView>
     </main>
 
-    <AppFooter />
+    <AppFooter :wide="layout.wide && layout.panelShown" />
 
     <AppToast
       v-if="toastVisible"
@@ -106,14 +109,8 @@ function onNavigate(menu: string) {
       @hide="toastVisible = false"
     />
 
-    <AppModal
-      :open="auth.loginConfirmOpen"
-      @close="auth.cancelLogin">
-      <LoginConfirmModal
-        @cancel="auth.cancelLogin"
-        @confirm="auth.confirmLogin"
-      />
+    <AppModal :open="auth.loginConfirmOpen" @close="auth.cancelLogin">
+      <LoginConfirmModal @cancel="auth.cancelLogin" @confirm="auth.confirmLogin" />
     </AppModal>
-
   </div>
 </template>

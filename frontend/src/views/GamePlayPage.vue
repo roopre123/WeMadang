@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, type Component } from 'vue'
+import { ref, onMounted, type Component, watchEffect, onBeforeUnmount } from 'vue'
 import { fetchGame } from '@/api/games'
 import type { Game } from '@/types/game'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useLayoutStore } from '@/stores/layout'
 
 import ErrorView from '@/views/ErrorView.vue'
 import GamePlayView from '@/views/GamePlayView.vue'
@@ -13,6 +14,7 @@ import BalanceDebateScreen from '@/components/games/BalanceDebateScreen.vue'
 import InterviewScreen from '@/components/games/InterviewScreen.vue'
 
 const auth = useAuthStore()
+const layout = useLayoutStore()
 
 const router = useRouter()
 const route = useRoute()
@@ -41,18 +43,27 @@ async function load() {
 }
 
 onMounted(load)
+
+watchEffect(() => {
+  layout.panelShown = auth.loggedIn
+})
+
+onBeforeUnmount(() => {
+  layout.panelShown = false
+})
 </script>
 <template>
   <game-play-view
     v-if="status === 'loading' || status === 'ok'"
     :game="game"
     @back="router.push('/games')"
+    :wide="layout.wide"
+    @toggle-wide="layout.toggleWide"
   >
-    <Component v-if="status === 'ok' &&  game"
-         :is="screens[game.screen]"/>
+    <Component v-if="status === 'ok' && game" :is="screens[game.screen]" />
 
     <template #preview>
-      <OverlayPreviewBox v-if="game">
+      <OverlayPreviewBox v-if="game" :wide="layout.wide">
         <overlay-game-ready :game="game" />
       </OverlayPreviewBox>
     </template>
@@ -63,5 +74,7 @@ onMounted(load)
     :logged-in="auth.loggedIn"
     @go-games="router.push('/games')"
     @retry="load"
+    :wide="layout.wide"
+    @toggle-wide="layout.toggleWide"
   />
 </template>
