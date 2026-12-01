@@ -31,3 +31,6 @@ server:
     context-path: /api
     session:
       timeout: 12h
+
+channel:
+  hash-secret: ${CHANNEL_HASH_SECRET}

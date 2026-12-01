@@ -1,28 +1,22 @@
 package org.example.wemadang.chzzk.client;
 
-import org.apache.catalina.User;
+import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse.TokenRequest;
 import org.example.wemadang.common.ChzzkApiException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
+@Slf4j
 @Component
 public class ChzzkClient {
-
-    Logger log = LoggerFactory.getLogger(ChzzkClient.class);
 
     @Value("${chzzk.client-id}")
     private String clientId;

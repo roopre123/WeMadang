@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpSession;
 import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse;
 import org.example.wemadang.common.ChzzkApiException;
+import org.example.wemadang.streamer.domain.Streamer;
+import org.example.wemadang.streamer.service.StreamerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,9 +30,12 @@ public class AuthController {
     private String frontUrl;
 
     private final ChzzkClient chzzkClient;
+    private final StreamerService streamerService;
 
-    public AuthController(ChzzkClient chzzkClient) {
+    public AuthController(ChzzkClient chzzkClient,
+                          StreamerService streamerService) {
         this.chzzkClient = chzzkClient;
+        this.streamerService = streamerService;
     }
 
     // 치지직 로그인 화면
@@ -77,9 +82,12 @@ public class AuthController {
             // 내 정보 조회 -> 서비스로
             user = chzzkClient.getMe(token.accessToken());
 
+            // 내 정보에 ID로 해쉬 만들어서 저장 하거나 조회?
+            Streamer streamer = streamerService.findOrCreate(user.channelId());
+
             // 세션 정보 저장
             request.changeSessionId();
-            session.setAttribute("channelId", user.channelId());
+            session.setAttribute("streamerId", streamer.getId());
             session.setAttribute("channelName", user.channelName());
             session.setAttribute("accessToken", token.accessToken());
             session.setAttribute("refreshToken", token.refreshToken());
