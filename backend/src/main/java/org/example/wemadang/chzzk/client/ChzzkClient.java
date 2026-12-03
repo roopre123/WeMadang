@@ -105,7 +105,6 @@ public class ChzzkClient {
         if(res == null || res.code() != 200 || res.content() == null) {
             throw new ChzzkApiException("사용자 정보 요청 실패 : " + (res == null ? "응답없음" : res.message()));
         }
-        log.info(res.toString());
         return res.content();
     }
 }
