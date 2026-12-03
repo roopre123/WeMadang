@@ -84,6 +84,16 @@ const router = createRouter({
       meta: { noFrame: true },
     },
     {
+      path: '/preview/signup',
+      component: () => import('../preview/SignupPreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/signup-frame',
+      component: () => import('../preview/SignupFramePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
       path: '/preview/overlay-game-ready',
       component: () => import('../preview/OverlayGameReadyPreview.vue'),
       meta: { noFrame: true },
