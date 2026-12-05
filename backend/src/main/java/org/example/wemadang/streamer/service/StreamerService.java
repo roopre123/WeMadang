@@ -13,25 +13,25 @@ import java.util.Optional;
 @Service
 public class StreamerService {
 
-    private final Hasher hasher;
     private final StreamerRepository streamerRepository;
-    public StreamerService(Hasher hasher,
-                           StreamerRepository streamerRepository) {
-        this.hasher = hasher;
+    public StreamerService(StreamerRepository streamerRepository) {
         this.streamerRepository = streamerRepository;
     }
 
     @Transactional
-    public Streamer findOrCreate(String channelId) {
-        String hex = hasher.hash(channelId);
+    public Optional<Streamer> findByChannelHash(String channelHash) {
+        Optional<Streamer> result = streamerRepository.findByChannelHash(channelHash);
+        result.ifPresent(Streamer::recordLogin);
+        return result;
+    }
 
-        Optional<Streamer> result = streamerRepository.findByChannelHash(hex);
-
+    @Transactional
+    public Streamer saveStreamer(String channelHash) {
+        Optional<Streamer> result = streamerRepository.findByChannelHash(channelHash);
         if(result.isPresent()){
             result.get().recordLogin();
             return result.get();
-        }else {
-            return streamerRepository.save(new Streamer(hex));
         }
+        return streamerRepository.save(new Streamer(channelHash));
     }
 }

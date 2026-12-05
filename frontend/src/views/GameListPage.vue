@@ -6,19 +6,24 @@ import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import type { Game } from '@/types/game'
 import { fetchGames } from '@/api/games'
 import { useAuthStore } from '@/stores/auth'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useLayoutStore } from '@/stores/layout'
 
+
 const router = useRouter()
+const route = useRoute()
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
 
 const panelOpen = ref(true)
-const category = ref('')
-const sort = ref('default')
-const keyword = ref('')
-const page = ref(1)
+
+const q = route.query
+const category = ref(typeof q.category === 'string' ? q.category : '')
+const sort = ref(q.sort === 'POPULAR' ? 'POPULAR' : 'default')
+const keyword = ref(typeof q.keyword === 'string' ? q.keyword : '')
+const page = ref(Number(q.page) >= 1 ? Number(q.page) : 1)
+
 const games = ref<Game[]>([])
 const totalPages = ref(0)
 
@@ -42,28 +47,44 @@ onMounted(loadGames)
 function onChangeCategory(value: string) {
   category.value = value
   page.value = 1
+  syncQuery()
   loadGames()
 }
 
 function onChangeSort(value: string) {
   sort.value = value
   page.value = 1
+  syncQuery()
   loadGames()
 }
 
 function onSearch(value: string) {
   keyword.value = value
   page.value = 1
+  syncQuery()
   loadGames()
 }
 
 function onChangePage(value: number) {
   page.value = value
+  syncQuery()
   loadGames()
 }
 
 function onSelectGame(id: number) {
   router.push('/games/' + id)
+}
+
+// 지금 화면 상태를 주소 쿼리에 맞춘다
+function syncQuery() {
+  router.replace({
+    query: {
+      category: category.value || undefined,
+      sort: sort.value === 'default' ? undefined : sort.value,
+      keyword: keyword.value || undefined,
+      page: page.value === 1 ? undefined : page.value,
+    },
+  })
 }
 
 watchEffect(() => {

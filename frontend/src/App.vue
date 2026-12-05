@@ -43,6 +43,10 @@ function getLoginQuery() {
   return route.query.login
 }
 
+function getSignUpQuery() {
+  return route.query.signup
+}
+
 function onLoginQueryChange(v: unknown) {
   if (v === 'ok') showToast('로그인했어요', 'success')
   if (v === 'fail') showToast('로그인에 실패했어요', 'error')
@@ -53,8 +57,20 @@ function onLoginQueryChange(v: unknown) {
     router.replace({ query })
   }
 }
+function onSignUpQueryChange(v: unknown) {
+  if (v === 'ok') showToast('회원가입에 성공했어요', 'success')
+  if (v === 'cancel') showToast('회원가입을 취소했어요', 'success')
+  if (v === 'fail') showToast('회원가입에 실패했어요', 'error')
+  if (v) {
+    // 현재 주소의 ? 를 복사 이후에 signup 결과만 지운다. 그걸 다시 주소로 변경한다
+    const query = { ...route.query }
+    delete query.signup
+    router.replace({ query })
+  }
+}
 
 watch(getLoginQuery, onLoginQueryChange, { immediate: true })
+watch(getSignUpQuery, onSignUpQueryChange, { immediate: true })
 
 async function onLogout() {
   const ok = await auth.logout()

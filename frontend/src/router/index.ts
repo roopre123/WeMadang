@@ -16,7 +16,11 @@ const router = createRouter({
     {
       path: '/games/:id(\\d+)',
       component: () => import('../views/GamePlayPage.vue'),
-      meta: {requiresAuth: true, loginFallback: '/games' },
+      meta: { requiresAuth: true, loginFallback: '/games' },
+    },
+    {
+      path: '/signup',
+      component: () => import('../views/SignupPage.vue'),
     },
     {
       path: '/preview/common-frame',
@@ -100,8 +104,8 @@ const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
-      component: () => import('../views/NotFoundPage.vue')
-    }
+      component: () => import('../views/NotFoundPage.vue'),
+    },
   ],
 })
 
@@ -110,8 +114,11 @@ router.beforeEach(async (to, from) => {
   const auth = useAuthStore()
   if( !auth.loggedIn ) await auth.fetchMe()
   if( !auth.loggedIn) {
-    auth.login(to.fullPath)
-    return from.matched.length ? false : ((to.meta.loginFallback as string) ?? '/')
+
+    const fallback = (to.meta.loginFallback as string) ?? "/"
+    const fromPath = from.matched.length ?  from.fullPath : fallback
+    auth.login(to.fullPath, fromPath)
+    return from.matched.length ? false : fallback
   }
 })
 
