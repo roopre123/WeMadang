@@ -1,5 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
+import { csrfHeaders } from '@/api/csrf'
+
 export const useAuthStore = defineStore('auth', () =>{
   const loggedIn = ref(false)
   const channelName = ref('')
@@ -40,7 +42,7 @@ export const useAuthStore = defineStore('auth', () =>{
   // 로그아웃
   async function logout(): Promise<boolean> {
     try{
-      const res = await fetch('/api/auth/logout', { method: 'POST' })
+      const res = await fetch('/api/auth/logout', { method: 'POST', headers: csrfHeaders() })
       if(!res.ok) return false
     } catch {
       return false

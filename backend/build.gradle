@@ -51,6 +51,12 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
 	testAnnotationProcessor 'org.projectlombok:lombok'
+
+    // 스프링 시큐리티 의존성
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+
+    // Boot 4 방식: 시큐리티 테스트 도구 (csrf(), user() 등)
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
 }
 
 tasks.named('test') {

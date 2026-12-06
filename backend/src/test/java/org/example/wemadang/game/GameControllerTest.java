@@ -1,5 +1,6 @@
 package org.example.wemadang.game;
 
+import org.example.wemadang.config.SecurityConfig;
 import org.example.wemadang.game.controller.GameController;
 import org.example.wemadang.game.domain.GameCategory;
 import org.example.wemadang.game.domain.GameSort;
@@ -11,18 +12,22 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(GameController.class)
+@Import(SecurityConfig.class)
 public class GameControllerTest {
 
     // 가짜 요청을 보낼 도구
@@ -61,5 +66,17 @@ public class GameControllerTest {
     void NotExistGame() {
         // given
         given(gameService.getGame(999L)).willThrow(new GameNotFoundException(999L));
+    }
+
+    @Test
+    @DisplayName("로그인 안 하면 게임 상세는 401")
+    void getGameWithoutLogin() throws Exception {
+        // 로그인 없이 상세 호출
+        mockMvc.perform(get("/games/1"))
+                // HttpStatusEntryPoint가 401만 돌려줌 (팝업·로그인 화면 없음)
+                .andExpect(status().isUnauthorized());
+
+        // 시큐리티에서 막혀서 서비스까지 안 감
+        verify(gameService, never()).getGame(anyLong());
     }
 }

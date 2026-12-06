@@ -3,6 +3,7 @@ import SignupView from '@/views/SignupView.vue'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { csrfHeaders } from '@/api/csrf'
 
 const router = useRouter()
 
@@ -13,7 +14,7 @@ const submitting = ref(false)
 async function agree() {
   submitting.value = true
   try {
-    const res = await fetch('/api/auth/signup', { method: 'POST' })
+    const res = await fetch('/api/auth/signup', { method: 'POST', headers: csrfHeaders() })
     if (res.status === 404) {
       await router.replace('/?signup=fail')
       return
@@ -31,7 +32,7 @@ async function agree() {
 async function cancel() {
   submitting.value = true
   try {
-    const res = await fetch('/api/auth/signup/cancel', { method: 'POST' })
+    const res = await fetch('/api/auth/signup/cancel', { method: 'POST', headers: csrfHeaders() })
     if (res.status === 404) {
       await router.replace('/?signup=fail')
       return
