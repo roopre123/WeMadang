@@ -28,6 +28,21 @@ const router = createRouter({
       meta: { noFrame: true },
     },
     {
+      path: '/preview/common-frame-frame',
+      component: () => import('../preview/CommonFrameFramePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/withdraw-confirm',
+      component: () => import('../preview/WithdrawConfirmPreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/withdraw-confirm-frame',
+      component: () => import('../preview/WithdrawConfirmFramePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
       path: '/preview/start',
       component: () => import('../preview/StartPreview.vue'),
       meta: { noFrame: true },

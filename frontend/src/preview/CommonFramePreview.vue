@@ -4,13 +4,14 @@
 
   확인 항목:
     - 헤더: 로그인 전 / 후, 딜레이 미설정·설정, 알림 켜짐·꺼짐, 긴 닉네임
+    - 사용자 메뉴: 위 헤더에서 사용자 버튼을 눌러 열기 / 아래 "사용자 메뉴" 구역에서 1920·1024, 라이트·다크, 긴 닉네임
     - 토스트: 성공 / 오류
     - 모달: 열기·닫기
     - 푸터
     - 라이트·다크 모드 (OS 설정으로 전환)
 -->
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { computed, ref, nextTick } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import AppToast from '@/components/AppToast.vue'
@@ -68,6 +69,17 @@ async function triggerToast(msg: string, type: 'success' | 'error') {
 
 /* ---- 모달 ---- */
 const modalOpen = ref(false)
+
+/* ---- 사용자 메뉴 (iframe 안에서 열린 상태로 보기) ---- */
+const menuWidth = ref(1920)
+const menuTheme = ref<'light' | 'dark'>('light')
+const menuNickname = ref<'short' | 'long'>('short')
+const menuSrc = computed(
+  () => `/preview/common-frame-frame?menu=open&nickname=${menuNickname.value}&theme=${menuTheme.value}`,
+)
+const menuWidths = [1920, 1024]
+const menuThemes = [['light', '라이트'], ['dark', '다크']] as const
+const menuNicknames = [['short', '짧은 닉네임'], ['long', '긴 닉네임']] as const
 </script>
 
 <template>
@@ -83,6 +95,7 @@ const modalOpen = ref(false)
       :wide="wide"
       @login="loggedIn = true"
       @logout="loggedIn = false"
+      @withdraw="triggerToast('회원탈퇴 클릭 (모달은 부모가 연다)', 'success')"
       @toggle-sound="soundOn = !soundOn"
       @open-delay="modalOpen = true"
       @navigate="(menu) => activeMenu = menu"
@@ -123,6 +136,38 @@ const modalOpen = ref(false)
             <p class="text-small"><strong>soundOn:</strong> {{ soundOn }}</p>
             <p class="text-small"><strong>activeMenu:</strong> {{ activeMenu }}</p>
             <p class="text-small"><strong>delayValue:</strong> {{ delayValue ?? 'null' }}</p>
+          </div>
+        </section>
+
+        <!-- 사용자 메뉴 -->
+        <section class="preview-section">
+          <h2 class="text-subheading preview-section-title">사용자 메뉴</h2>
+          <p class="text-small preview-desc">열린 상태로 보여줍니다. 프레임 안에서 사용자 버튼, 바깥 클릭, Esc도 눌러 볼 수 있습니다.</p>
+          <div class="menu-controls">
+            <div class="preset-buttons">
+              <button
+                v-for="w in menuWidths" :key="w"
+                class="btn btn-sm" :class="menuWidth === w ? 'btn-primary' : 'btn-secondary'"
+                @click="menuWidth = w"
+              >{{ w }}</button>
+            </div>
+            <div class="preset-buttons">
+              <button
+                v-for="[v, label] in menuThemes" :key="v"
+                class="btn btn-sm" :class="menuTheme === v ? 'btn-primary' : 'btn-secondary'"
+                @click="menuTheme = v"
+              >{{ label }}</button>
+            </div>
+            <div class="preset-buttons">
+              <button
+                v-for="[v, label] in menuNicknames" :key="v"
+                class="btn btn-sm" :class="menuNickname === v ? 'btn-primary' : 'btn-secondary'"
+                @click="menuNickname = v"
+              >{{ label }}</button>
+            </div>
+          </div>
+          <div class="menu-stage">
+            <iframe :key="menuSrc" class="menu-frame" :src="menuSrc" :width="menuWidth" height="400" title="사용자 메뉴 미리보기" />
           </div>
         </section>
 
@@ -242,6 +287,24 @@ const modalOpen = ref(false)
   gap: var(--space-2);
   list-style: disc;
   padding-left: var(--space-4);
+}
+
+/* 사용자 메뉴 미리보기 */
+.menu-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.menu-stage {
+  overflow-x: auto;
+}
+
+.menu-frame {
+  display: block;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
 }
 
 /* 모달 내부 */

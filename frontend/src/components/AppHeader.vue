@@ -12,15 +12,28 @@
 
   emits:
     login               — 로그인 클릭
-    logout              — 로그아웃 클릭
+    logout              — 사용자 메뉴 [로그아웃] 클릭
+    withdraw            — 사용자 메뉴 [회원탈퇴] 클릭
     toggle-sound        — 알림 on/off 클릭
     open-delay          — 딜레이 보정 클릭
     navigate(menu)      — 메뉴 클릭 (메뉴 이름 전달)
+
+  사용자 메뉴(로그인 후)의 열림·닫힘은 이 컴포넌트 안에서 처리한다.
+  닫힘: 바깥 클릭, Esc, 항목 클릭, 페이지 이동 (docs/design/screens/common-frame.md "사용자 메뉴")
 -->
 <script setup lang="ts">
-import { IconBell, IconBellOff } from '@tabler/icons-vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import {
+  IconBell,
+  IconBellOff,
+  IconChevronDown,
+  IconLogout,
+  IconUserCircle,
+  IconUserOff,
+} from '@tabler/icons-vue'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   loggedIn?: boolean
   nickname?: string
   soundOn?: boolean
@@ -39,12 +52,54 @@ withDefaults(defineProps<{
 const emit = defineEmits<{
   login: []
   logout: []
+  withdraw: []
   'toggle-sound': []
   'open-delay': []
   navigate: [menu: string]
 }>()
 
 const menus = ['게임 목록', '커뮤니티']
+
+/* ---- 사용자 메뉴 ---- */
+const userMenuOpen = ref(false)
+const userMenuRoot = ref<HTMLElement | null>(null)
+const userBtn = ref<HTMLButtonElement | null>(null)
+
+function closeUserMenu() {
+  userMenuOpen.value = false
+}
+
+function onMenuItem(action: 'logout' | 'withdraw') {
+  closeUserMenu()
+  if (action === 'logout') emit('logout')
+  else emit('withdraw')
+}
+
+function onPointerDown(e: PointerEvent) {
+  if (userMenuOpen.value && !userMenuRoot.value?.contains(e.target as Node)) closeUserMenu()
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && userMenuOpen.value) {
+    closeUserMenu()
+    userBtn.value?.focus()
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', onPointerDown)
+  document.addEventListener('keydown', onKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onPointerDown)
+  document.removeEventListener('keydown', onKeydown)
+})
+
+// 페이지 이동, 로그아웃 상태가 되면 닫는다
+const route = useRoute()
+watch(() => route.fullPath, closeUserMenu)
+watch(() => props.loggedIn, closeUserMenu)
 </script>
 
 <template>
@@ -102,9 +157,33 @@ const menus = ['게임 목록', '커뮤니티']
           <IconBellOff v-else size="20" stroke="2" />
         </button>
 
-        <span class="nickname text-small">{{ nickname }}님 안녕하세요.</span>
+        <!-- 사용자 버튼 + 사용자 메뉴 -->
+        <div ref="userMenuRoot" class="user-menu-wrap">
+          <button
+            ref="userBtn"
+            class="btn btn-sm user-btn"
+            :class="{ 'is-open': userMenuOpen }"
+            aria-haspopup="menu"
+            :aria-expanded="userMenuOpen"
+            @click="userMenuOpen = !userMenuOpen"
+          >
+            <IconUserCircle size="20" stroke="2" />
+            <span class="user-nickname">{{ nickname }}</span>
+            <IconChevronDown size="16" stroke="2" />
+          </button>
 
-        <button class="btn btn-secondary btn-sm" @click="emit('logout')">로그아웃</button>
+          <div v-if="userMenuOpen" class="user-menu" role="menu">
+            <p class="user-menu-greeting">{{ nickname }}님 안녕하세요.</p>
+            <button class="user-menu-item" role="menuitem" @click="onMenuItem('logout')">
+              <IconLogout size="16" stroke="2" />
+              <span>로그아웃</span>
+            </button>
+            <button class="user-menu-item user-menu-item-danger" role="menuitem" @click="onMenuItem('withdraw')">
+              <IconUserOff size="16" stroke="2" />
+              <span>회원탈퇴</span>
+            </button>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -230,12 +309,79 @@ const menus = ['게임 목록', '커뮤니티']
   filter: brightness(0.93);
 }
 
-/* 닉네임 */
-.nickname {
-  white-space: nowrap;
+/* 사용자 버튼 */
+.user-menu-wrap {
+  position: relative;
+}
+
+.user-btn {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.user-btn:hover,
+.user-btn.is-open {
+  background: var(--color-surface);
+}
+
+.user-btn svg {
+  flex-shrink: 0;
+}
+
+.user-nickname {
+  max-width: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 160px;
+  white-space: nowrap;
+}
+
+/* 사용자 메뉴 */
+.user-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: 200px;
+  padding: var(--space-2);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.user-menu-greeting {
+  margin-bottom: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-small);
+  color: var(--color-text-sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-btn);
+  background: none;
+  font-family: var(--font-family);
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.user-menu-item:hover {
+  background: var(--color-surface);
+}
+
+.user-menu-item-danger {
+  color: var(--color-error);
 }
 
 /* 반응형: 768 ~ 1279 */
@@ -252,7 +398,7 @@ const menus = ['게임 목록', '커뮤니티']
     gap: var(--space-2);
   }
 
-  .nickname {
+  .user-nickname {
     max-width: 100px;
   }
 
