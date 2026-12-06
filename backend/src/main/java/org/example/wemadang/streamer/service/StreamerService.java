@@ -1,0 +1,37 @@
+package org.example.wemadang.streamer.service;
+
+import lombok.extern.slf4j.Slf4j;
+import org.example.wemadang.common.Hasher;
+import org.example.wemadang.streamer.domain.Streamer;
+import org.example.wemadang.streamer.repository.StreamerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+@Slf4j
+@Service
+public class StreamerService {
+
+    private final StreamerRepository streamerRepository;
+    public StreamerService(StreamerRepository streamerRepository) {
+        this.streamerRepository = streamerRepository;
+    }
+
+    @Transactional
+    public Optional<Streamer> findByChannelHash(String channelHash) {
+        Optional<Streamer> result = streamerRepository.findByChannelHash(channelHash);
+        result.ifPresent(Streamer::recordLogin);
+        return result;
+    }
+
+    @Transactional
+    public Streamer saveStreamer(String channelHash) {
+        Optional<Streamer> result = streamerRepository.findByChannelHash(channelHash);
+        if(result.isPresent()){
+            result.get().recordLogin();
+            return result.get();
+        }
+        return streamerRepository.save(new Streamer(channelHash));
+    }
+}

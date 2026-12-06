@@ -31,3 +31,10 @@ server:
     context-path: /api
     session:
       timeout: 12h
+      # 세션 쿠키(JSESSIONID)의 SameSite 값
+      cookie:
+        # 다른 사이트에서 온 POST·fetch에는 세션 쿠키를 안 붙임 (링크 이동 GET은 붙임)
+        same-site: lax
+
+channel:
+  hash-secret: ${CHANNEL_HASH_SECRET}
