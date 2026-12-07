@@ -9,14 +9,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // [구조] AuthController + 스프링 MVC만 띄움
@@ -92,4 +98,43 @@ class AuthControllerTest {
                 // CsrfFilter가 막아서 403
                 .andExpect(status().isForbidden());
     }
+
+    // loginAs()가 만드는 것과 같은 로그인 정보 (streamerId 1)
+    private UsernamePasswordAuthenticationToken loginUser() {
+        return UsernamePasswordAuthenticationToken.authenticated(
+                new LoginUser(1L, "테스트채널"), null,
+                List.of(new SimpleGrantedAuthority("ROLE_STREAMER")));
+    }
+
+    @Test
+    void 탈퇴하면_계정을_지우고_세션을_끝낸다() throws Exception {
+
+        // Given: 로그인 때 담기는 값이 있는 세션
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("accessToken", "test-token");
+
+        // When: 로그인 + CSRF 토큰으로 DELETE
+        mockMvc.perform(delete("/auth/withdraw")
+                        .with(authentication(loginUser()))
+                        .with(csrf())
+                        .session(session))
+                // Then : 200 + 시작 화면 경로
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.redirect").value("/?withdraw=ok"));
+
+        // Then: 세션의 id(1)로 삭제를 불렀고, 세션은 지워짐
+        verify(streamerService).withdrawStreamer(1L);
+        assertThat(session.isInvalid()).isTrue();
+    }
+
+    @Test
+    void CSRF_토큰_없이_탈퇴하면_403() throws Exception {
+        // 로그인은 했지만 토큰 없이 DELETE
+        mockMvc.perform(delete("/auth/withdraw").with(authentication(loginUser())))
+                .andExpect(status().isForbidden());
+
+        // 막혔으니 삭제도 안 불림
+        verify(streamerService, never()).withdrawStreamer(anyLong());
+    }
+
 }

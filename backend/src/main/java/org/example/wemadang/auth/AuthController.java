@@ -262,4 +262,19 @@ public class AuthController {
         // 세션에 저장
         securityContextRepository.saveContext(context, request, response);
     }
+
+    // 회원 탈퇴
+    @DeleteMapping("/withdraw")
+    public ResponseEntity<Map<String, Object>> withdraw(HttpSession session,
+                          @AuthenticationPrincipal LoginUser user) {
+
+        // 시큐리티에서 회원 검증을 하기 떄문에 탈퇴 기능에서 딱히 검증 없어도 됨...!
+
+        Long id = user.streamerId();
+
+        streamerService.withdrawStreamer(id);
+        // 세션 통째로 삭제 (시큐리티 로그인 정보, 토큰, hex 전부 같이 사라짐)
+        session.invalidate();
+        return ResponseEntity.ok(Map.of("redirect", "/?withdraw=ok"));
+    }
 }

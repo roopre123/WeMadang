@@ -6,6 +6,7 @@ import AppFooter from '@/components/AppFooter.vue'
 import AppToast from '@/components/AppToast.vue'
 import AppModal from '@/components/AppModal.vue'
 import LoginConfirmModal from '@/components/LoginConfirmModal.vue'
+import WithdrawConfirmModal from '@/components/WithdrawConfirmModal.vue'
 
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
@@ -17,7 +18,6 @@ const route = useRoute()
 const router = useRouter()
 
 // 임시 값: API 연결 전이라 로그인 전 상태와 카운트 0으로 고정. 연결 시 실제 값으로 교체
-const loggedIn = false
 const visitCount = 0
 const playCount = 0
 const viewerCount = 0
@@ -47,6 +47,10 @@ function getSignUpQuery() {
   return route.query.signup
 }
 
+function getWithdrawQuery() {
+  return route.query.withdraw
+}
+
 function onLoginQueryChange(v: unknown) {
   if (v === 'ok') showToast('로그인했어요', 'success')
   if (v === 'fail') showToast('로그인에 실패했어요', 'error')
@@ -68,9 +72,18 @@ function onSignUpQueryChange(v: unknown) {
     router.replace({ query })
   }
 }
+function onWithdrawQueryChange(v: unknown) {
+  if (v === 'ok') showToast('회원 탈퇴에 성공했어요', 'success')
+  if (v) {
+    const query = { ...route.query }
+    delete query.withdraw
+    router.replace({ query })
+  }
+}
 
 watch(getLoginQuery, onLoginQueryChange, { immediate: true })
 watch(getSignUpQuery, onSignUpQueryChange, { immediate: true })
+watch(getWithdrawQuery, onWithdrawQueryChange, { immediate: true })
 
 async function onLogout() {
   const ok = await auth.logout()
@@ -84,6 +97,13 @@ function onNavigate(menu: string) {
   if (menu === '홈') router.push('/')
   if (menu === '게임 목록') router.push('/games')
   // if (menu === '커뮤니티') "";
+}
+
+async function onWithdraw() {
+  const redirect = await auth.withdraw()
+
+  if (redirect) router.replace(redirect)
+  else showToast('탈퇴에 실패했어요', 'error')
 }
 </script>
 
@@ -100,6 +120,7 @@ function onNavigate(menu: string) {
       @logout="onLogout"
       @navigate="onNavigate"
       :wide="layout.wide && layout.panelShown"
+      @withdraw="auth.openWithdraw"
     />
 
     <main class="app-main">
@@ -127,6 +148,14 @@ function onNavigate(menu: string) {
 
     <AppModal :open="auth.loginConfirmOpen" @close="auth.cancelLogin">
       <LoginConfirmModal @cancel="auth.cancelLogin" @confirm="auth.confirmLogin" />
+    </AppModal>
+
+    <AppModal :open="auth.withdrawConfirmOpen" @close="auth.cancelWithdraw">
+      <WithdrawConfirmModal
+        :submitting="auth.withdrawSubmitting"
+        @cancel="auth.cancelWithdraw"
+        @confirm="onWithdraw"
+      ></WithdrawConfirmModal>
     </AppModal>
   </div>
 </template>

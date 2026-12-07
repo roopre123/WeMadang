@@ -6,6 +6,9 @@ export const useAuthStore = defineStore('auth', () =>{
   const loggedIn = ref(false)
   const channelName = ref('')
   const loginConfirmOpen = ref(false)
+  const withdrawConfirmOpen = ref(false)
+  const withdrawSubmitting = ref(false)
+
   let pendingReturnToPath = '/'
   let pendingReturnFromPath = '/'
 
@@ -52,6 +55,33 @@ export const useAuthStore = defineStore('auth', () =>{
     return true
   }
 
+  function openWithdraw() {
+    withdrawConfirmOpen.value = true
+  }
+
+  function cancelWithdraw() {
+    if(withdrawSubmitting.value) return
+    withdrawConfirmOpen.value = false
+  }
+
+  async function withdraw(): Promise<string | null> {
+    withdrawSubmitting.value = true
+    try{
+      const res = await fetch('/api/auth/withdraw', {method : 'DELETE', headers: csrfHeaders()})
+      if(!res.ok) return null
+      const { redirect } = await res.json()
+
+      loggedIn.value = false
+      channelName.value = ''
+      withdrawConfirmOpen.value = false
+      return redirect
+    } catch {
+      return null
+    } finally {
+      withdrawSubmitting.value = false
+    }
+  }
+
   return {
     loggedIn,
     channelName,
@@ -60,6 +90,11 @@ export const useAuthStore = defineStore('auth', () =>{
     fetchMe,
     confirmLogin,
     cancelLogin,
-    loginConfirmOpen
+    loginConfirmOpen,
+    withdrawConfirmOpen,
+    withdrawSubmitting,
+    openWithdraw,
+    cancelWithdraw,
+    withdraw
   }
 })

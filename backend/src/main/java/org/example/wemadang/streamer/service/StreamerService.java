@@ -34,4 +34,9 @@ public class StreamerService {
         }
         return streamerRepository.save(new Streamer(channelHash));
     }
+
+    @Transactional
+    public void withdrawStreamer(Long id) {
+        streamerRepository.deleteById(id);
+    }
 }

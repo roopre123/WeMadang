@@ -1,6 +1,9 @@
 package org.example.wemadang.streamer;
 
+import jakarta.persistence.EntityManager;
 import org.example.wemadang.streamer.domain.Streamer;
+import org.example.wemadang.streamer.domain.StreamerSettings;
+import org.example.wemadang.streamer.repository.StreamerSettingsRepository;
 import org.example.wemadang.streamer.service.StreamerService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,6 +28,13 @@ class StreamerServiceTest {
 
     @Autowired
     StreamerService streamerService;
+
+    @Autowired
+    StreamerSettingsRepository settingsRepository;
+
+    // DB에 바로 반영하고(flush) 메모리 캐시를 비우는(clear) 도구
+    @Autowired
+    EntityManager em;
 
     @Test
     @DisplayName("가입 안 된 해시로 찾으면 비어 있다")
@@ -69,5 +79,27 @@ class StreamerServiceTest {
         // 찾았고, 같은 계정
         assertThat(result).isPresent();
         assertThat(result.get().getId()).isEqualTo(saved.getId());
+    }
+
+    @Test
+    @DisplayName("탈퇴하면 계정과 설정이 같이 지워진다")
+    void withdraw_deletesStreamerAndSettings() {
+        // Given: 가입하고 설정도 하나 저장
+        Streamer streamer = streamerService.saveStreamer(HASH);
+        settingsRepository.save(new StreamerSettings(streamer));
+        Long id = streamer.getId();
+
+        // DB에 반영하고 캐시를 비움 (캐시에 남은 설정 객체가 삭제를 방해하지 않게)
+        em.flush();
+        em.clear();
+
+        // When: 탈퇴
+        streamerService.withdrawStreamer(id);
+        em.flush();
+        em.clear();
+
+        // Then: 계정도 설정도 DB에 없음 (설정은 ON DELETE CASCADE)
+        assertThat(streamerService.findByChannelHash(HASH)).isEmpty();
+        assertThat(settingsRepository.findById(id)).isEmpty();
     }
 }
