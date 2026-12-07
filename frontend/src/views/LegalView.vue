@@ -113,6 +113,15 @@ const tabs: { doc: LegalDoc, label: string }[] = [
   padding-left: var(--space-4);
 }
 
+/* base.css가 목록 기호를 지우므로 본문 안에서 다시 켠다 (번호는 들여쓰기 24 안쪽에 놓임) */
+.legal-body :deep(ol) {
+  list-style: decimal;
+}
+
+.legal-body :deep(ul) {
+  list-style: disc;
+}
+
 .legal-body :deep(li + li) {
   margin-top: var(--space-1);
 }
