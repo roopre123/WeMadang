@@ -54,6 +54,7 @@
 - 푸터 배경과 위 구분선은 화면 끝까지, 안의 내용은 본문과 같은 1200px 폭 안에
 - 왼쪽: (로고 24px) 위마당은 치지직, 네이버와 제휴하지 않습니다.
 - 오른쪽: [이용약관] [개인정보처리방침] ©2026 wemadang
+- [이용약관] [개인정보처리방침]을 누르면 emit, 이동은 부모가 처리. 지금 보는 문서 링크만 `text` 색 + 굵게 (`legal.md`)
 - 넓게 보기가 적용된 화면에서는 안쪽 폭 1776 (헤더와 같음)
 
 ## 토스트
@@ -71,6 +72,7 @@
 | 로그인 클릭 | `login` |
 | 사용자 메뉴 [로그아웃] 클릭 | `logout` |
 | 사용자 메뉴 [회원탈퇴] 클릭 | `withdraw` |
+| 푸터 [이용약관] / [개인정보처리방침] 클릭 | `open-legal` ('terms' \| 'privacy') |
 | 알림 on/off 클릭 | `toggle-sound` |
 | 딜레이 보정 클릭 | `open-delay` |
 | 메뉴 클릭 | `navigate` (메뉴 이름 전달) |
@@ -85,6 +87,7 @@
 | AppHeader | activeMenu | string | 강조할 메뉴 |
 | AppHeader | wide | boolean | 넓게 보기 적용 여부 (true면 안쪽 폭 1776) |
 | AppFooter | wide | boolean | 넓게 보기 적용 여부 (true면 안쪽 폭 1776) |
+| AppFooter | activeLegal | 'terms' \| 'privacy' \| '' | 지금 보는 문서 링크 강조 |
 | AppToast | message | string | 안내 문구 |
 | AppToast | type | 'success' \| 'error' | 종류 |
 | AppModal | open | boolean | 열림 여부 |
