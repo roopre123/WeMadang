@@ -8,7 +8,7 @@
 
   emits:
     cancel                 — [취소] 클릭
-    agree                  — [동의하고 시작하기] 클릭 (두 체크가 모두 됐을 때만)
+    agree                  — [동의하고 시작하기] 클릭 (세 체크가 모두 됐을 때만)
 
   체크 상태는 이 화면 안에서만 관리한다. 서버 요청과 이동은 부모가 처리한다.
   [보기]는 emit 없이 /terms, /privacy 를 새 탭으로 연다.
@@ -30,7 +30,8 @@ const emit = defineEmits<{
 
 const termsChecked = ref(false)
 const privacyChecked = ref(false)
-const allChecked = computed(() => termsChecked.value && privacyChecked.value)
+const ageChecked = ref(false)
+const allChecked = computed(() => termsChecked.value && privacyChecked.value && ageChecked.value)
 
 function onAgree() {
   if (allChecked.value) emit('agree')
@@ -76,6 +77,14 @@ function onAgree() {
           <a class="consent-link" href="/privacy" target="_blank" rel="noopener">
             보기<IconExternalLink size="14" stroke="2" />
           </a>
+        </li>
+        <li class="consent-row">
+          <label class="consent-label">
+            <input v-model="ageChecked" class="consent-input" type="checkbox" />
+            <span class="consent-box"><IconCheck class="consent-check" size="14" stroke="2" /></span>
+            <span class="consent-text">만 14세 이상입니다</span>
+            <span class="consent-required">(필수)</span>
+          </label>
         </li>
       </ul>
 
