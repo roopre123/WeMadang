@@ -113,10 +113,6 @@ const activeLegal = computed(() => {
   return ''
 })
 
-// 푸터 [이용약관] [개인정보처리방침] → 해당 주소로
-function onOpenLegal(doc: 'terms' | 'privacy') {
-  router.push('/' + doc)
-}
 </script>
 
 <template>
@@ -152,7 +148,6 @@ function onOpenLegal(doc: 'terms' | 'privacy') {
     <AppFooter
       :wide="layout.wide && layout.panelShown"
       :active-legal="activeLegal"
-      @open-legal="onOpenLegal"
     />
 
     <AppToast
