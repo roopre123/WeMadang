@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
@@ -105,6 +105,18 @@ async function onWithdraw() {
   if (redirect) router.replace(redirect)
   else showToast('탈퇴에 실패했어요', 'error')
 }
+
+// 지금 보는 약관 문서 (푸터 링크 굵게 표시용)
+const activeLegal = computed(() => {
+  if (route.path === '/terms') return 'terms'
+  if (route.path === '/privacy') return 'privacy'
+  return ''
+})
+
+// 푸터 [이용약관] [개인정보처리방침] → 해당 주소로
+function onOpenLegal(doc: 'terms' | 'privacy') {
+  router.push('/' + doc)
+}
 </script>
 
 <template>
@@ -137,7 +149,11 @@ async function onWithdraw() {
       </RouterView>
     </main>
 
-    <AppFooter :wide="layout.wide && layout.panelShown" />
+    <AppFooter
+      :wide="layout.wide && layout.panelShown"
+      :active-legal="activeLegal"
+      @open-legal="onOpenLegal"
+    />
 
     <AppToast
       v-if="toastVisible"

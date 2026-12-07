@@ -2,8 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 // meta.noFrame: true → App.vue가 공통 프레임(헤더, 푸터, 토스트)을 씌우지 않는다 (미리보기 전용)
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // 페이지를 옮기면 맨 위부터 보이게 (뒤로 가기면 보던 위치로)
+  scrollBehavior(to, from, savedPosition) {
+    return savedPosition ?? { top: 0 }
+  },
   routes: [
     {
       path: '/',
@@ -21,6 +26,17 @@ const router = createRouter({
     {
       path: '/signup',
       component: () => import('../views/SignupPage.vue'),
+    },
+    {
+      path: '/terms',
+      component: () => import('../views/LegalPage.vue'),
+      // 이 경로로 오면 LegalPage에 doc='terms'를 props로 넘김
+      props: { doc: 'terms' },
+    },
+    {
+      path: '/privacy',
+      component: () => import('../views/LegalPage.vue'),
+      props: { doc: 'privacy' },
     },
     {
       path: '/preview/common-frame',
