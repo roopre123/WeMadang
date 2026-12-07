@@ -1,7 +1,7 @@
 <!--
   LegalFramePreview.vue — 이용약관·개인정보 처리방침 화면 미리보기용 내부 페이지 (LegalPreview의 iframe 안에서 열림)
   접속: /preview/legal-frame?doc=terms|privacy&theme=light|dark
-  공통 프레임(헤더, 푸터)을 직접 그린다 (route meta noFrame). 탭과 푸터 링크를 누르면 문서가 바뀐다.
+  공통 프레임(헤더, 푸터)을 직접 그린다 (route meta noFrame). 탭을 누르면 문서가 바뀐다 (푸터 링크는 진짜 주소 링크라 새 탭으로 열림).
   예시 HTML 은 가짜 내용이다. md 변환 라이브러리는 쓰지 않는다.
 -->
 <script setup lang="ts">
@@ -95,6 +95,6 @@ onMounted(() => {
     <main class="app-main">
       <LegalView :doc="doc" :html="html" @select="doc = $event" />
     </main>
-    <AppFooter :active-legal="doc" @open-legal="doc = $event" />
+    <AppFooter :active-legal="doc" />
   </div>
 </template>
