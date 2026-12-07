@@ -88,10 +88,10 @@
 
 1. 개인정보 보호책임자: [ ] · 연락처: [ ]
 2. 개인정보 침해에 대한 신고나 상담은 다음 기관에 할 수 있습니다.
-   - 개인정보침해신고센터 (privacy.kisa.or.kr, 국번 없이 118)
-   - 개인정보 분쟁조정위원회 (www.kopico.go.kr, 1833-6972)
-   - 대검찰청 사이버수사과 (www.spo.go.kr, 국번 없이 1301)
-   - 경찰청 사이버수사국 (ecrm.police.go.kr, 국번 없이 182)
+   - 개인정보침해신고센터 ([privacy.kisa.or.kr](https://privacy.kisa.or.kr), 국번 없이 118)
+   - 개인정보 분쟁조정위원회 ([www.kopico.go.kr](https://www.kopico.go.kr), 1833-6972)
+   - 대검찰청 사이버수사과 ([www.spo.go.kr](https://www.spo.go.kr), 국번 없이 1301)
+   - 경찰청 사이버수사국 ([ecrm.police.go.kr](https://ecrm.police.go.kr), 국번 없이 182)
 
 ## 제10조 (처리방침의 변경)
 
