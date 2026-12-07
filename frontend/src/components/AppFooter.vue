@@ -3,14 +3,23 @@
 
   props:
     wide: boolean — 넓게 보기 적용 여부 (default: false). true면 안쪽 폭 1776 (화면 조건은 CSS가 판단)
-  emits: 없음
+    activeLegal: 'terms' | 'privacy' | '' — 지금 보는 문서 (default: ''). 그 링크만 text 색 + 굵게
+
+  emits:
+    open-legal('terms' | 'privacy') — [이용약관] [개인정보처리방침] 클릭 (이동은 부모가 처리)
 -->
 <script setup lang="ts">
 withDefaults(defineProps<{
   wide?: boolean
+  activeLegal?: 'terms' | 'privacy' | ''
 }>(), {
   wide: false,
+  activeLegal: '',
 })
+
+const emit = defineEmits<{
+  'open-legal': [doc: 'terms' | 'privacy']
+}>()
 </script>
 
 <template>
@@ -25,8 +34,14 @@ withDefaults(defineProps<{
 
       <!-- 오른쪽: 링크 + 저작권 -->
       <div class="footer-right">
-        <a href="#" class="footer-link text-small">이용약관</a>
-        <a href="#" class="footer-link text-small">개인정보처리방침</a>
+        <a
+          href="#" class="footer-link text-small" :class="{ 'is-active': activeLegal === 'terms' }"
+          @click.prevent="emit('open-legal', 'terms')"
+        >이용약관</a>
+        <a
+          href="#" class="footer-link text-small" :class="{ 'is-active': activeLegal === 'privacy' }"
+          @click.prevent="emit('open-legal', 'privacy')"
+        >개인정보처리방침</a>
         <span class="footer-copy text-small">&copy;2026 wemadang</span>
       </div>
 
@@ -81,6 +96,11 @@ withDefaults(defineProps<{
   color: var(--color-text);
   border-color: var(--color-text-sub);
   text-decoration: none;
+}
+
+.footer-link.is-active {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
 }
 
 .footer-copy {

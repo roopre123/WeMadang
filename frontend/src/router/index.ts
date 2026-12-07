@@ -43,6 +43,16 @@ const router = createRouter({
       meta: { noFrame: true },
     },
     {
+      path: '/preview/legal',
+      component: () => import('../preview/LegalPreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/legal-frame',
+      component: () => import('../preview/LegalFramePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
       path: '/preview/start',
       component: () => import('../preview/StartPreview.vue'),
       meta: { noFrame: true },
