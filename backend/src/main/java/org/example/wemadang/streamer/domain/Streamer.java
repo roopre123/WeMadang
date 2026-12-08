@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.example.wemadang.common.OverlayKeyGenerator;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
@@ -28,12 +29,21 @@ public class Streamer {
     @Column(nullable = false)
     private Instant lastLoginAt;
 
+    @Column(nullable = false, length = 32, unique = true)
+    private String overlayKey;
+
     public Streamer(String channelHash) {
         this.channelHash = channelHash;
         this.lastLoginAt = Instant.now();
+        this.overlayKey = OverlayKeyGenerator.key();
     }
 
     public void recordLogin() {
         this.lastLoginAt = Instant.now();
+    }
+
+    // 사용자 변환
+    public void changeOverlayKey() {
+        this.overlayKey = OverlayKeyGenerator.key();
     }
 }
