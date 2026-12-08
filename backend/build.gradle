@@ -57,6 +57,11 @@ dependencies {
 
     // Boot 4 방식: 시큐리티 테스트 도구 (csrf(), user() 등)
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+
+    // 웹소켓 + STOMP
+    implementation 'org.springframework.boot:spring-boot-starter-websocket'
+    // 웹소켓 메시지 보안 (@EnableWebSocketSecurity)
+    implementation 'org.springframework.security:spring-security-messaging'
 }
 
 tasks.named('test') {

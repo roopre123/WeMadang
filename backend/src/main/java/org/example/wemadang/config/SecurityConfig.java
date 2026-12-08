@@ -41,6 +41,10 @@ public class SecurityConfig {
                         // 가입 대기 확인·동의·취소 : 가입 대기는 아직 인증 전 (세션의 해시로 따로 검사)
                         .requestMatchers("/auth/signup", "/auth/signup/cancel").permitAll()
 
+                        // 웹소켓 연결 주소 : 방송 화면은 로그인 없이 연결해야 함
+                        // 메시지별 검사는 WebSocketSecurityConfig가 따로 함
+                        .requestMatchers("/ws/**").permitAll()
+
                         // 나머지는 전부 로그인 필요 (항상 맨 마지막)
                         .anyRequest().authenticated()
                 )
