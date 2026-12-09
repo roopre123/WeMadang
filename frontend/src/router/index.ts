@@ -69,6 +69,21 @@ const router = createRouter({
       meta: { noFrame: true },
     },
     {
+      path: '/preview/overlay-key-change-confirm',
+      component: () => import('../preview/OverlayKeyChangeConfirmPreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/overlay-key-change-confirm-frame',
+      component: () => import('../preview/OverlayKeyChangeConfirmFramePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/overlay-idle',
+      component: () => import('../preview/OverlayIdlePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
       path: '/preview/start',
       component: () => import('../preview/StartPreview.vue'),
       meta: { noFrame: true },

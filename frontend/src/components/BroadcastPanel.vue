@@ -17,6 +17,7 @@
     toggle                — [미리보기 접기] / 퀵메뉴 버튼 클릭
     toggle-wide           — [넓게 보기] / [기본 크기] 클릭
     copy-url              — [복사] 클릭
+    change-url            — [주소 변경] 클릭 (확인 모달은 부모가 연다)
 
   접힘(퀵메뉴 버튼)일 때는 부모가 position: relative 이고 화면 폭 전체를 차지해야 한다 (layout.css .broadcast-quick-wrap).
   펼침일 때는 .panel-layout 의 오른쪽 칸에 넣는다.
@@ -43,6 +44,7 @@ const emit = defineEmits<{
   toggle: []
   'toggle-wide': []
   'copy-url': []
+  'change-url': []
 }>()
 
 const expanded = computed(() => props.open || !props.collapsible)
@@ -77,9 +79,10 @@ const statusText = computed(() => (props.connected ? 'OBS 연결됨' : 'OBS 연�
     <div class="panel-url-row">
       <input class="input url-input" type="text" readonly :value="overlayUrl" aria-label="표출 URL">
       <button class="btn btn-secondary btn-sm" @click="emit('copy-url')">복사</button>
+      <button class="btn btn-secondary btn-sm" @click="emit('change-url')">주소 변경</button>
     </div>
 
-    <p class="text-small">로그인할 때마다 주소가 바뀌어요. 방송 전에 OBS 브라우저 소스에 넣어주세요.</p>
+    <p class="text-small">이 주소를 OBS 브라우저 소스에 넣어주세요. 주소가 다른 사람에게 알려졌다면 [주소 변경]을 눌러주세요.</p>
   </aside>
 
   <div v-else class="broadcast-quick-wrap">
