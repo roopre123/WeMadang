@@ -45,6 +45,9 @@ public class SecurityConfig {
                         // 메시지별 검사는 WebSocketSecurityConfig가 따로 함
                         .requestMatchers("/ws/**").permitAll()
 
+                        // 방송 송출용 화면의 오버레이 키 검증
+                        .requestMatchers(HttpMethod.GET,"/overlay/{key}").permitAll()
+
                         // 나머지는 전부 로그인 필요 (항상 맨 마지막)
                         .anyRequest().authenticated()
                 )

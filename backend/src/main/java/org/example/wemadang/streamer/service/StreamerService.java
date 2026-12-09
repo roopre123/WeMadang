@@ -61,4 +61,8 @@ public class StreamerService {
         streamer.changeOverlayKey();
         return streamer.getOverlayKey();
     }
+
+    public boolean validateOverlayKey(String key) {
+        return streamerRepository.existsByOverlayKey(key);
+    }
 }
