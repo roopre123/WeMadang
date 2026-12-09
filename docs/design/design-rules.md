@@ -41,7 +41,8 @@
 - 가장 작은 글자 24px (아래 "글꼴" 표의 표출 화면 열)
 - 방송 패널 미리보기(576×324, 0.3배)로 줄여도 읽혀야 함
 - 투명 배경은 나중에 요청이 있으면 송출 URL 옵션(예: `?bg=none`)으로 추가
-- 송출 화면 종류 : 게임 목록(`screens/overlay-game-select.md`), 게임 첫 화면(`screens/overlay-game-ready.md`), 게임별 화면(게임 만들 때). 대기·준비 중 화면은 따로 없음
+- 송출 화면 종류 : 빈 배경(`screens/overlay.md`, 연결 전·스트리머가 위마당을 안 켰을 때·없는 주소), 게임 목록(`screens/overlay-game-select.md`), 게임 첫 화면(`screens/overlay-game-ready.md`), 게임별 화면(게임 만들 때)
+- 송출 화면들을 담는 표출 페이지 `/overlay/{키}` : `screens/overlay.md`
 
 ## 테마
 - 라이트 / 다크 두 벌을 만든다
@@ -122,6 +123,7 @@
   | 방송 패널 [미리보기 접기] | `chevron-right` |
   | 퀵메뉴 버튼 : 방송 / 펼치기 | `broadcast` / `chevron-left` |
   | 송출 화면 "치지직 채팅으로 참여해요" 앞 | `message-circle` |
+  | 송출 화면 없는 주소 안내 앞 | `link-off` |
   | 방송 패널 [넓게 보기] / [기본 크기] | `arrows-horizontal` |
   | 게임 화면 [게임 목록으로] | `arrow-left` |
   | 에러 화면 : 없는 주소 / 없는 게임 / 불러오기 실패 | `map-question` / `mood-empty` / `cloud-off` |
