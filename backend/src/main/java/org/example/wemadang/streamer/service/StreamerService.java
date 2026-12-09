@@ -3,6 +3,7 @@ package org.example.wemadang.streamer.service;
 import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.common.Hasher;
 import org.example.wemadang.streamer.domain.Streamer;
+import org.example.wemadang.streamer.exception.StreamerNotFoundException;
 import org.example.wemadang.streamer.repository.StreamerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,5 +39,26 @@ public class StreamerService {
     @Transactional
     public void withdrawStreamer(Long id) {
         streamerRepository.deleteById(id);
+    }
+
+    // 오버레이키 조회
+    public String findOverlayKey(Long id){
+        Optional<Streamer> result = streamerRepository.findById(id);
+        if(result.isEmpty()){
+            throw new StreamerNotFoundException(id);
+        }
+
+        return result.get().getOverlayKey();
+    }
+
+    @Transactional
+    public String changeOverlayKey(Long id) {
+        Optional<Streamer> result = streamerRepository.findById(id);
+        if(result.isEmpty()){
+            throw new StreamerNotFoundException(id);
+        }
+        Streamer streamer = result.get();
+        streamer.changeOverlayKey();
+        return streamer.getOverlayKey();
     }
 }
