@@ -9,9 +9,6 @@
     connected: boolean     — (방송 패널) OBS 연결 여부
     wide: boolean          — 넓게 보기 선택 여부 (default: false). 로그인 후에만 의미 있음 (856 / 24 / 896). 화면 조건은 CSS가 판단
 
-  slots:
-    preview                — (방송 패널) 미리보기 칸. 비어 있으면 검은 상자
-
   emits:
     go-home                — [홈으로] 클릭
     go-games               — [게임 목록으로] 클릭
@@ -98,9 +95,7 @@ const content = computed(() => contents[props.type])
         :connected="connected"
         :wide="wide"
         @toggle-wide="emit('toggle-wide')"
-      >
-        <slot name="preview" />
-      </BroadcastPanel>
+      />
 
     </div>
   </section>

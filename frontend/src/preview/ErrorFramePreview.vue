@@ -9,8 +9,12 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import ErrorView from '@/views/ErrorView.vue'
+import { useOverlayStore } from '@/stores/overlay'
 
 const query = useRoute().query
+
+// 방송 패널은 스토어의 표출 URL을 iframe 으로 띄운다. 실제로 열리는 미리보기 경로를 넣는다
+useOverlayStore().overlayUrl = '/preview/overlay-idle'
 const loggedIn = query.login === 'on'
 const wide = ref(query.wide === 'on')
 const types = ['not-found-page', 'not-found-game', 'load-failed'] as const

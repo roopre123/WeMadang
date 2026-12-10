@@ -11,11 +11,13 @@ import AppFooter from '@/components/AppFooter.vue'
 import GamePlayView from '@/views/GamePlayView.vue'
 import BalanceDebateScreen from '@/components/games/BalanceDebateScreen.vue'
 import InterviewScreen from '@/components/games/InterviewScreen.vue'
-import OverlayGameReady from '@/components/overlay/OverlayGameReady.vue'
-import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
+import { useOverlayStore } from '@/stores/overlay'
 import type { Game } from '@/types/game'
 
 const query = useRoute().query
+
+// 방송 패널은 스토어의 표출 URL을 iframe 으로 띄운다. 실제로 열리는 미리보기 경로를 넣는다
+useOverlayStore().overlayUrl = '/preview/overlay-idle'
 
 const games: Record<string, Game> = {
   normal: { id: 1, name: '밸런스 토론', description: '', category: 'debate', screen: 'debate', icon: 'scale', color: 'purple' },
@@ -48,11 +50,6 @@ onMounted(() => {
         <template v-if="game">
           <InterviewScreen v-if="screenIsInterview" />
           <BalanceDebateScreen v-else />
-        </template>
-        <template v-if="game" #preview>
-          <OverlayPreviewBox :wide="wide">
-            <OverlayGameReady :game="game" />
-          </OverlayPreviewBox>
         </template>
       </GamePlayView>
     </main>

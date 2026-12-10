@@ -10,8 +10,6 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import GameSelectView from '@/views/GameSelectView.vue'
-import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
-import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import { useOverlayStore } from '@/stores/overlay'
 import { makeGames } from './sampleGames'
 
@@ -58,10 +56,11 @@ function onSearch(value: string) {
   page.value = 1
 }
 
-// 방송 패널은 표출 URL을 overlay 스토어에서 읽는다. 미리보기에서는 가짜 주소를 스토어에 직접 넣는다
+// 방송 패널은 표출 URL을 overlay 스토어에서 읽어 iframe 으로 띄운다.
+// 미리보기에서는 실제로 열리는 미리보기 경로를 스토어에 직접 넣는다 (?url=long 은 긴 쿼리를 붙인 긴 주소)
 useOverlayStore().overlayUrl = query.url === 'long'
-  ? 'https://wemadang.example.com/overlay/aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7dE9fG1hJ3kL5mN7pQ9rS'
-  : 'https://wemadang.example.com/overlay/xxxxxxxxxxxx'
+  ? '/preview/overlay-idle?pad=' + 'aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7dE9fG1hJ3kL5mN7pQ9rS'
+  : '/preview/overlay-idle'
 
 onMounted(() => {
   const theme = query.theme
@@ -97,13 +96,7 @@ onMounted(() => {
         @change-page="page = $event"
         @toggle-panel="panelOpen = !panelOpen"
         @toggle-wide="wide = !wide"
-      >
-        <template #preview>
-          <OverlayPreviewBox :wide="wide">
-            <OverlayGameSelect :games="games" :category="category" :sort="sort" :page="page" :total-pages="totalPages" />
-          </OverlayPreviewBox>
-        </template>
-      </GameSelectView>
+      />
     </main>
     <AppFooter :wide="wide && state !== 'guest' && panelOpen" />
   </div>

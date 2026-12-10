@@ -3,14 +3,13 @@
   접속: /preview/overlay-game-select
 
   확인 항목:
-    - 1920×1080 그대로 / 0.3배(576×324)로 줄인 것 (방송 패널 미리보기 자리에 넣은 모양)
+    - 1920×1080 그대로 / 0.3배(576×324)로 줄인 것
     - 라이트 / 다크 (OS 설정과 별개로 강제 전환)
     - 기본 9개 / 마지막 페이지 3개 / 페이지 1개(번호 숨김) / 페이지 많음(번호 이동) / 검색 결과 없음
     - 분류, 정렬 선택 표시 (긴 게임 이름은 예시 데이터에 포함)
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import BroadcastPanel from '@/components/BroadcastPanel.vue'
 import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
 import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import { categoryTabs, sortTabs } from '@/types/game'
@@ -107,13 +106,11 @@ watch(theme, applyTheme)
       </section>
 
       <section v-if="size !== 'full'" class="preview-block">
-        <h2 class="text-subheading">0.3배 (방송 패널 미리보기 자리)</h2>
+        <h2 class="text-subheading">0.3배 (576×324)</h2>
         <div class="preview-panel">
-          <BroadcastPanel :open="true" :connected="true">
-            <OverlayPreviewBox>
-              <OverlayGameSelect :games="games" :category="category" :sort="sort" :page="page" :total-pages="totalPages" />
-            </OverlayPreviewBox>
-          </BroadcastPanel>
+          <OverlayPreviewBox>
+            <OverlayGameSelect :games="games" :category="category" :sort="sort" :page="page" :total-pages="totalPages" />
+          </OverlayPreviewBox>
         </div>
       </section>
     </div>

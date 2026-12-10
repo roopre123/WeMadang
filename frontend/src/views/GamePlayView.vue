@@ -10,7 +10,6 @@
 
   slots:
     default                — 게임별 화면 (부모가 game.screen 값으로 골라 넣음)
-    preview                — (방송 패널) 미리보기 칸
 
   emits:
     back                   — [← 게임 목록으로] 클릭
@@ -77,9 +76,7 @@ const emit = defineEmits<{
         :connected="connected"
         :wide="wide"
         @toggle-wide="emit('toggle-wide')"
-      >
-        <slot name="preview" />
-      </BroadcastPanel>
+      />
     </div>
   </section>
 </template>

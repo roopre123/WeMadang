@@ -14,9 +14,6 @@
     wide: boolean          — 넓게 보기 선택 여부 (default: false). 패널이 펼쳐져 있을 때만 적용 (856 / 24 / 896). 화면 조건은 CSS가 판단
     connected: boolean     — (방송 패널) OBS 연결 여부
 
-  slots:
-    preview                — (방송 패널) 미리보기 칸
-
   emits:
     select-game(id)        — [시작하기] 클릭 (로그인 안 했으면 부모가 로그인으로 보냄)
     change-category(value) — 분류 버튼 클릭 ('' | 'quiz' | 'debate' | 'interview')
@@ -26,7 +23,7 @@
     toggle-panel           — (방송 패널) 접기 / 펼치기
     toggle-wide            — (방송 패널) [넓게 보기] / [기본 크기] 클릭
 
-  game-select.md의 props 표에는 connected, preview 슬롯, toggle-panel 이 없다.
+  game-select.md의 props 표에는 connected, toggle-panel 이 없다.
   방송 패널(broadcast-panel.md)에 넘겨주기 위해 추가했다.
 -->
 <script setup lang="ts">
@@ -237,9 +234,7 @@ const isLastPage = computed(() => props.page >= props.totalPages)
         :wide="wide"
         @toggle="emit('toggle-panel')"
         @toggle-wide="emit('toggle-wide')"
-      >
-        <slot name="preview" />
-      </BroadcastPanel>
+      />
     </div>
   </section>
 </template>

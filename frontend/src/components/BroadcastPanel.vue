@@ -13,8 +13,9 @@
     wide: boolean         — 넓게 보기 선택 여부 (default: false). 패널 896, 미리보기 864×486.
                             화면 조건(안쪽 폭 1824, 높이 800)은 CSS가 판단하고, 안 맞으면 [넓게 보기] 버튼도 숨김
 
-  slots:
-    default               — 미리보기 칸 (576×324, 송출 화면을 0.3배로 넣는다). 비어 있으면 검은 상자
+  미리보기 칸 (576×324): 표출 페이지(overlay 스토어의 overlayUrl)를 iframe(1920×1080)으로 띄워
+    OverlayPreviewBox 로 0.3배(넓게 0.45배) 줄여 보여준다. 보기 전용. overlayUrl 이 비어 있으면 iframe 없이 검은 상자.
+    슬롯 없음 — 패널을 쓰는 화면은 송출 화면을 따로 넣지 않는다.
 
   emits:
     toggle                — [미리보기 접기] / 퀵메뉴 버튼 클릭
@@ -31,6 +32,7 @@ import {
   IconChevronLeft,
   IconChevronRight,
 } from '@tabler/icons-vue'
+import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import { useOverlayStore } from '@/stores/overlay'
 
 const props = withDefaults(
@@ -80,7 +82,15 @@ const statusText = computed(() => (props.connected ? 'OBS 연결됨' : 'OBS 연�
     </div>
 
     <div class="panel-preview">
-      <slot />
+      <OverlayPreviewBox v-if="overlay.overlayUrl" :wide="wide">
+        <iframe
+          class="panel-preview-frame"
+          :src="overlay.overlayUrl"
+          title="송출용 화면 미리보기"
+          scrolling="no"
+          tabindex="-1"
+        />
+      </OverlayPreviewBox>
     </div>
 
     <p class="panel-status text-small">
@@ -155,6 +165,14 @@ const statusText = computed(() => (props.connected ? 'OBS 연결됨' : 'OBS 연�
   overflow: hidden;
   background: var(--color-preview-bg);
   border-radius: var(--radius-btn);
+}
+
+/* 표출 페이지 그대로 1920×1080. 줄이는 건 OverlayPreviewBox, 누를 수 없게 하는 것도 거기(pointer-events) */
+.panel-preview-frame {
+  display: block;
+  width: var(--overlay-width);
+  height: var(--overlay-height);
+  border: 0;
 }
 
 .panel-status {
