@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watchEffect, onBeforeUnmount, watch } from 'vue'
 import GameSelectView from '@/views/GameSelectView.vue'
-import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
-import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import type { Game } from '@/types/game'
 import { fetchGames } from '@/api/games'
 import { useRouter, useRoute } from 'vue-router'
@@ -117,16 +115,6 @@ onBeforeUnmount(() => {
     :wide="layout.wide"
     @toggle-wide="layout.toggleWide"
   >
-    <template #preview>
-      <OverlayPreviewBox :wide="layout.wide">
-        <OverlayGameSelect
-          :games="games"
-          :category="category"
-          :sort="sort"
-          :page="page"
-          :total-pages="totalPages"
-        />
-      </OverlayPreviewBox>
-    </template>
+
   </GameSelectView>
 </template>

@@ -8,8 +8,6 @@ import { useLayoutStore } from '@/stores/layout'
 
 import ErrorView from '@/views/ErrorView.vue'
 import GamePlayView from '@/views/GamePlayView.vue'
-import OverlayGameReady from '@/components/overlay/OverlayGameReady.vue'
-import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import BalanceDebateScreen from '@/components/games/BalanceDebateScreen.vue'
 import InterviewScreen from '@/components/games/InterviewScreen.vue'
 
@@ -62,11 +60,6 @@ onBeforeUnmount(() => {
   >
     <Component v-if="status === 'ok' && game" :is="screens[game.screen]" />
 
-    <template #preview>
-      <OverlayPreviewBox v-if="game" :wide="layout.wide">
-        <overlay-game-ready :game="game" />
-      </OverlayPreviewBox>
-    </template>
   </game-play-view>
   <error-view
     v-else

@@ -7,7 +7,6 @@
 
   props:
     open: boolean         — 펼침 여부 (default: true)
-    overlayUrl: string    — 표출 URL (default: '')
     connected: boolean    — OBS 연결 여부 (default: false)
     collapsible: boolean  — 접기 가능 여부. false면 항상 펼침 + [미리보기 접기] 숨김 (default: true)
     wide: boolean         — 넓게 보기 선택 여부 (default: false). 패널 896, 미리보기 864×486.
@@ -38,14 +37,12 @@ import { useOverlayStore } from '@/stores/overlay'
 const props = withDefaults(
   defineProps<{
     open?: boolean
-    overlayUrl?: string
     connected?: boolean
     collapsible?: boolean
     wide?: boolean
   }>(),
   {
     open: true,
-    overlayUrl: '',
     connected: false,
     collapsible: true,
     wide: false,
@@ -55,8 +52,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   toggle: []
   'toggle-wide': []
-  'copy-url': []
-  'change-url': []
 }>()
 
 const overlay = useOverlayStore()
