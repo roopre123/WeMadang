@@ -5,7 +5,6 @@
 
   props:
     game: Game | null      — 게임 정보. null이면 불러오는 중 모양 (같은 틀, 회색 상자)
-    overlayUrl: string     — (방송 패널) 표출 URL
     connected: boolean     — (방송 패널) OBS 연결 여부
     wide: boolean          — 넓게 보기 선택 여부 (default: false). 856 / 24 / 896 배치 + 방송 패널로 넘김. 화면 조건은 CSS가 판단
 
@@ -15,7 +14,6 @@
 
   emits:
     back                   — [← 게임 목록으로] 클릭
-    copy-url               — (방송 패널) [복사] 클릭
     toggle-wide            — (방송 패널) [넓게 보기] / [기본 크기] 클릭
 -->
 <script setup lang="ts">
@@ -25,20 +23,20 @@ import GameIcon from '@/components/GameIcon.vue'
 import { categoryLabels } from '@/types/game'
 import type { Game } from '@/types/game'
 
-withDefaults(defineProps<{
-  game: Game | null
-  overlayUrl?: string
-  connected?: boolean
-  wide?: boolean
-}>(), {
-  overlayUrl: '',
-  connected: false,
-  wide: false,
-})
+withDefaults(
+  defineProps<{
+    game: Game | null
+    connected?: boolean
+    wide?: boolean
+  }>(),
+  {
+    connected: false,
+    wide: false,
+  },
+)
 
 const emit = defineEmits<{
   back: []
-  'copy-url': []
   'toggle-wide': []
 }>()
 </script>
@@ -46,7 +44,6 @@ const emit = defineEmits<{
 <template>
   <section class="game-play">
     <div class="container panel-layout" :class="{ 'is-wide': wide }">
-
       <div class="game-play-main">
         <div class="game-info-row">
           <template v-if="game">
@@ -77,15 +74,12 @@ const emit = defineEmits<{
       <BroadcastPanel
         :open="true"
         :collapsible="false"
-        :overlay-url="overlayUrl"
         :connected="connected"
         :wide="wide"
         @toggle-wide="emit('toggle-wide')"
-        @copy-url="emit('copy-url')"
       >
         <slot name="preview" />
       </BroadcastPanel>
-
     </div>
   </section>
 </template>

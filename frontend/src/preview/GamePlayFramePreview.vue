@@ -41,7 +41,6 @@ onMounted(() => {
     <main class="app-main">
       <GamePlayView
         :game="game"
-        overlay-url="https://wemadang.example.com/overlay/xxxxxxxxxxxx"
         :connected="query.obs !== 'off'"
         :wide="wide"
         @toggle-wide="wide = !wide"

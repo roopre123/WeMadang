@@ -11,7 +11,6 @@
     totalPages: number     — 전체 페이지 수
     loggedIn: boolean      — 로그인 여부 (방송 패널 표시)
     panelOpen: boolean     — 방송 패널 펼침 여부
-    overlayUrl: string     — (방송 패널) 표출 URL
     wide: boolean          — 넓게 보기 선택 여부 (default: false). 패널이 펼쳐져 있을 때만 적용 (856 / 24 / 896). 화면 조건은 CSS가 판단
     connected: boolean     — (방송 패널) OBS 연결 여부
 
@@ -25,10 +24,9 @@
     search(keyword)        — 검색칸에서 Enter
     change-page(page)      — 페이지 번호 클릭
     toggle-panel           — (방송 패널) 접기 / 펼치기
-    copy-url               — (방송 패널) [복사] 클릭
     toggle-wide            — (방송 패널) [넓게 보기] / [기본 크기] 클릭
 
-  game-select.md의 props 표에는 overlayUrl, connected, preview 슬롯, toggle-panel / copy-url 이 없다.
+  game-select.md의 props 표에는 connected, preview 슬롯, toggle-panel 이 없다.
   방송 패널(broadcast-panel.md)에 넘겨주기 위해 추가했다.
 -->
 <script setup lang="ts">
@@ -56,7 +54,6 @@ const props = withDefaults(
     totalPages?: number
     loggedIn?: boolean
     panelOpen?: boolean
-    overlayUrl?: string
     connected?: boolean
     wide?: boolean
   }>(),
@@ -69,7 +66,6 @@ const props = withDefaults(
     totalPages: 1,
     loggedIn: false,
     panelOpen: true,
-    overlayUrl: '',
     connected: false,
     wide: false,
   },
@@ -82,7 +78,6 @@ const emit = defineEmits<{
   search: [keyword: string]
   'change-page': [page: number]
   'toggle-panel': []
-  'copy-url': []
   'toggle-wide': []
 }>()
 
@@ -111,7 +106,10 @@ const isLastPage = computed(() => props.page >= props.totalPages)
 
 <template>
   <section class="game-select">
-    <div class="container game-select-body" :class="{ 'panel-layout': withPanel, 'is-wide': withPanel && wide }">
+    <div
+      class="container game-select-body"
+      :class="{ 'panel-layout': withPanel, 'is-wide': withPanel && wide }"
+    >
       <div class="game-select-main">
         <div class="select-title">
           <h1 class="text-heading">게임 목록</h1>
@@ -235,12 +233,10 @@ const isLastPage = computed(() => props.page >= props.totalPages)
       <BroadcastPanel
         v-if="loggedIn"
         :open="panelOpen"
-        :overlay-url="overlayUrl"
         :connected="connected"
         :wide="wide"
         @toggle="emit('toggle-panel')"
         @toggle-wide="emit('toggle-wide')"
-        @copy-url="emit('copy-url')"
       >
         <slot name="preview" />
       </BroadcastPanel>

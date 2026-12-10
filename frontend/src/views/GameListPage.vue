@@ -9,7 +9,6 @@ import { useRouter, useRoute } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
-import { useOverlayStore } from '@/stores/overlay.ts'
 import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
@@ -17,7 +16,6 @@ const route = useRoute()
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
-const overlay = useOverlayStore()
 const toast = useToastStore()
 
 const panelOpen = ref(true)
@@ -99,15 +97,6 @@ onBeforeUnmount(() => {
   layout.panelShown = false
 })
 
-watch(
-  () => auth.loggedIn,
-  (loggedIn) => {
-    if (loggedIn) overlay.fetchOverlayUrl()
-  },
-  { immediate: true },
-)
-
-
 </script>
 <template>
   <GameSelectView
@@ -127,8 +116,6 @@ watch(
     @toggle-panel="panelOpen = !panelOpen"
     :wide="layout.wide"
     @toggle-wide="layout.toggleWide"
-    :overlay-url="overlay.overlayUrl"
-    @copy-url="overlay.copyUrl"
   >
     <template #preview>
       <OverlayPreviewBox :wide="layout.wide">

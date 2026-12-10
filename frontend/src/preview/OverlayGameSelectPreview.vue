@@ -109,7 +109,7 @@ watch(theme, applyTheme)
       <section v-if="size !== 'full'" class="preview-block">
         <h2 class="text-subheading">0.3배 (방송 패널 미리보기 자리)</h2>
         <div class="preview-panel">
-          <BroadcastPanel :open="true" overlay-url="https://wemadang.example.com/overlay/xxxxxxxxxxxx" :connected="true">
+          <BroadcastPanel :open="true" :connected="true">
             <OverlayPreviewBox>
               <OverlayGameSelect :games="games" :category="category" :sort="sort" :page="page" :total-pages="totalPages" />
             </OverlayPreviewBox>

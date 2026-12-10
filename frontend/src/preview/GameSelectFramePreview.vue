@@ -12,6 +12,7 @@ import AppFooter from '@/components/AppFooter.vue'
 import GameSelectView from '@/views/GameSelectView.vue'
 import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
 import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
+import { useOverlayStore } from '@/stores/overlay'
 import { makeGames } from './sampleGames'
 
 const query = useRoute().query
@@ -57,7 +58,8 @@ function onSearch(value: string) {
   page.value = 1
 }
 
-const overlayUrl = query.url === 'long'
+// 방송 패널은 표출 URL을 overlay 스토어에서 읽는다. 미리보기에서는 가짜 주소를 스토어에 직접 넣는다
+useOverlayStore().overlayUrl = query.url === 'long'
   ? 'https://wemadang.example.com/overlay/aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5bC7dE9fG1hJ3kL5mN7pQ9rS'
   : 'https://wemadang.example.com/overlay/xxxxxxxxxxxx'
 
@@ -87,7 +89,6 @@ onMounted(() => {
         :total-pages="totalPages"
         :logged-in="state !== 'guest'"
         :panel-open="panelOpen"
-        :overlay-url="overlayUrl"
         :connected="query.obs !== 'off'"
         :wide="wide"
         @change-category="onChangeCategory"

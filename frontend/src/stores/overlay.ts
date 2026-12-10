@@ -1,11 +1,14 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useToastStore } from '@/stores/toast'
+import { csrfHeaders } from '@/api/csrf'
 
 
 export const useOverlayStore = defineStore('overlay', () => {
 
   const overlayUrl = ref('')
+  const changeConfirmOpen = ref(false)
+  const changeSubmitting = ref(false)
 
   async function fetchOverlayUrl() {
 
@@ -36,10 +39,50 @@ export const useOverlayStore = defineStore('overlay', () => {
     }
   }
 
+  function openChange() {
+    changeConfirmOpen.value = true
+  }
+
+  function cancelChange() {
+    if(changeSubmitting.value) return
+    changeConfirmOpen.value = false
+  }
+
+  async function changeUrl() {
+    const toast = useToastStore()
+    changeSubmitting.value = true
+
+    try{
+      const res = await fetch('/api/streamer/overlayKey', {
+        method : 'POST',
+        headers: csrfHeaders()
+      })
+
+      if(!res.ok) {
+        toast.show('주소를 바꾸지 못했어요','error')
+        return
+      }
+
+      const data = await res.json()
+      overlayUrl.value = data.overlayUri
+      changeConfirmOpen.value = false
+      toast.show('주소를 바꿨어요. 새 주소를 OBS에 넣어주세요', 'success')
+    }catch {
+      toast.show('주소를 바꾸지 못했어요', 'error')
+    }finally{
+      changeSubmitting.value = false
+    }
+  }
+
   return {
     overlayUrl,
     fetchOverlayUrl,
     clear,
     copyUrl,
+    changeConfirmOpen,
+    changeSubmitting,
+    openChange,
+    cancelChange,
+    changeUrl
   }
 })

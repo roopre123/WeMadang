@@ -6,7 +6,6 @@
   props:
     type: 'not-found-page' | 'not-found-game' | 'load-failed'  — 에러 종류
     loggedIn: boolean      — 로그인 여부 (true면 방송 패널 표시, 접기 없음)
-    overlayUrl: string     — (방송 패널) 표출 URL
     connected: boolean     — (방송 패널) OBS 연결 여부
     wide: boolean          — 넓게 보기 선택 여부 (default: false). 로그인 후에만 의미 있음 (856 / 24 / 896). 화면 조건은 CSS가 판단
 
@@ -17,7 +16,6 @@
     go-home                — [홈으로] 클릭
     go-games               — [게임 목록으로] 클릭
     retry                  — [다시 시도] 클릭
-    copy-url               — (방송 패널) [복사] 클릭
     toggle-wide            — (방송 패널) [넓게 보기] / [기본 크기] 클릭
 
   이동과 다시 불러오기는 부모가 처리한다.
@@ -32,12 +30,10 @@ type ErrorType = 'not-found-page' | 'not-found-game' | 'load-failed'
 const props = withDefaults(defineProps<{
   type: ErrorType
   loggedIn?: boolean
-  overlayUrl?: string
   connected?: boolean
   wide?: boolean
 }>(), {
   loggedIn: false,
-  overlayUrl: '',
   connected: false,
   wide: false,
 })
@@ -46,7 +42,6 @@ const emit = defineEmits<{
   'go-home': []
   'go-games': []
   retry: []
-  'copy-url': []
   'toggle-wide': []
 }>()
 
@@ -100,11 +95,9 @@ const content = computed(() => contents[props.type])
         v-if="loggedIn"
         :open="true"
         :collapsible="false"
-        :overlay-url="overlayUrl"
         :connected="connected"
         :wide="wide"
         @toggle-wide="emit('toggle-wide')"
-        @copy-url="emit('copy-url')"
       >
         <slot name="preview" />
       </BroadcastPanel>

@@ -7,12 +7,12 @@ import AppToast from '@/components/AppToast.vue'
 import AppModal from '@/components/AppModal.vue'
 import LoginConfirmModal from '@/components/LoginConfirmModal.vue'
 import WithdrawConfirmModal from '@/components/WithdrawConfirmModal.vue'
+import OverlayKeyChangeConfirmModal from '@/components/OverlayKeyChangeConfirmModal.vue'
 
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
 import { useToastStore } from '@/stores/toast'
 import { useOverlayStore } from '@/stores/overlay'
-
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
@@ -111,9 +111,8 @@ watch(
   () => auth.loggedIn,
   (loggedIn) => {
     if (loggedIn) overlay.fetchOverlayUrl()
-  }
+  },
 )
-
 </script>
 
 <template>
@@ -146,10 +145,7 @@ watch(
       </RouterView>
     </main>
 
-    <AppFooter
-      :wide="layout.wide && layout.panelShown"
-      :active-legal="activeLegal"
-    />
+    <AppFooter :wide="layout.wide && layout.panelShown" :active-legal="activeLegal" />
 
     <AppToast
       v-if="toast.visible"
@@ -168,6 +164,14 @@ watch(
         @cancel="auth.cancelWithdraw"
         @confirm="onWithdraw"
       ></WithdrawConfirmModal>
+    </AppModal>
+
+    <AppModal :open="overlay.changeConfirmOpen" @close="overlay.cancelChange">
+      <OverlayKeyChangeConfirmModal
+        :submitting="overlay.changeSubmitting"
+        @cancel="overlay.cancelChange"
+        @confirm="overlay.changeUrl"
+      />
     </AppModal>
   </div>
 </template>
