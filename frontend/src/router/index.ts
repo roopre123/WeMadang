@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
-// meta.noFrame: true → App.vue가 공통 프레임(헤더, 푸터, 토스트)을 씌우지 않는다 (미리보기 전용)
+// meta.noFrame: true → App.vue가 공통 프레임(헤더, 푸터, 토스트)을 씌우지 않는다 (미리보기, 표출 페이지 전용)
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,6 +37,13 @@ const router = createRouter({
       path: '/privacy',
       component: () => import('../views/LegalPage.vue'),
       props: { doc: 'privacy' },
+    },
+    {
+      // OBS가 여는 표출 페이지. :key = 주소 끝의 방송 화면 키
+      path: '/overlay/:key',
+      component: () => import('../views/OverlayPage.vue'),
+      // 헤더·푸터·토스트·모달 없이 페이지만 그림
+      meta: { noFrame: true },
     },
     {
       path: '/preview/common-frame',
