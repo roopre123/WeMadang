@@ -47,7 +47,7 @@
 
 ### 방송 패널
 - `BroadcastPanel`을 `collapsible: false`, `open: true`로 씀 ([미리보기 접기] 버튼 숨김). [넓게 보기] 버튼은 있음 (`wide` 넘김)
-- 미리보기 칸(슬롯) : `OverlayGameReady`를 `OverlayPreviewBox`로 0.3배 줄여 넣음 (게임 아이콘, 이름이 이 화면의 게임과 같음)
+- 미리보기 칸 : 방송 패널이 표출 페이지 iframe으로 직접 그림 (`broadcast-panel.md`). 게임 첫 화면이 보이는 건 개발-27 송출 상태 자동 전환 이후 (그 전에는 빈 배경)
 - 연결 상태는 **상태에 따라 하나만** 보임 (와이어프레임은 두 상태를 같이 그림)
 - 안내 문구는 `broadcast-panel.md` 그대로 (아래 "정할 것" 참고)
 
@@ -73,7 +73,7 @@
 | wide | boolean | 넓게 선택 여부 (방송 패널로 넘기고 배치에도 씀. 화면 조건은 CSS가 판단) |
 
 - 기본 슬롯 : 게임별 화면
-- 슬롯 `preview` : 방송 패널 미리보기 칸에 넣을 송출 화면
+- 방송 패널 미리보기 칸은 슬롯이 아님 (패널이 iframe으로 직접 그림)
 
 Game : `{ id, name, description, category, screen, icon, color }` (`game-select.md`와 같음)
 

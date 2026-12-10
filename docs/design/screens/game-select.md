@@ -134,7 +134,7 @@
 | connected | boolean | OBS 연결 여부 (방송 패널로 넘김) |
 | wide | boolean | 넓게 선택 여부 (방송 패널로 넘기고 배치에도 씀. 화면 조건은 CSS가 판단) |
 
-- 슬롯 `preview` : 방송 패널 미리보기 칸에 넣을 송출 화면
+- 방송 패널 미리보기는 패널이 표출 페이지 iframe으로 직접 그림 (`broadcast-panel.md`). 이 화면은 넣지 않음 (슬롯 없음)
 - 화면 값('quiz', 'popular' 등)을 API 요청 값(QUIZ, POPULAR 등)으로 바꾸는 건 부모(화면 연결)가 함
 
 Game : `{ id, name, description, category, screen, icon, color }`
