@@ -114,11 +114,11 @@
 | 검색칸에서 Enter | `search` (검색어) |
 | 페이지 번호 클릭 | `change-page` (페이지 번호) |
 | 방송 패널 접기 / 펼치기 | `toggle-panel` |
-| 방송 패널 [복사] | `copy-url` |
 | 방송 패널 [넓게 보기] / [기본 크기] | `toggle-wide` |
 
 - 로그인 안 한 상태에서 [시작하기]를 누르면 로그인으로 보냄 (부모가 처리)
 - 방송 패널의 동작은 `broadcast-panel.md`
+- 방송 패널의 표출 주소·[복사]·[주소 변경]은 패널이 `overlay` 스토어로 직접 처리 (`broadcast-panel.md`). 이 화면은 넘기지 않음
 
 ## props
 | 이름 | 타입 | 설명 |
@@ -131,7 +131,6 @@
 | totalPages | number | 전체 페이지 수 |
 | loggedIn | boolean | 로그인 여부 (방송 패널 표시) |
 | panelOpen | boolean | 방송 패널 펼침 여부 |
-| overlayUrl | string | 표출 URL (방송 패널로 넘김) |
 | connected | boolean | OBS 연결 여부 (방송 패널로 넘김) |
 | wide | boolean | 넓게 선택 여부 (방송 패널로 넘기고 배치에도 씀. 화면 조건은 CSS가 판단) |
 

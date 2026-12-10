@@ -46,17 +46,16 @@
 | [홈으로] 클릭 | `go-home` |
 | [게임 목록으로] 클릭 | `go-games` |
 | [다시 시도] 클릭 | `retry` |
-| 방송 패널 [복사] | `copy-url` |
 | 방송 패널 [넓게 보기] / [기본 크기] | `toggle-wide` |
 
 - 이동과 다시 불러오기는 부모가 처리
+- 방송 패널의 표출 주소·[복사]·[주소 변경]은 패널이 `overlay` 스토어로 직접 처리 (`broadcast-panel.md`). 이 화면은 넘기지 않음
 
 ## props
 | 이름 | 타입 | 설명 |
 |---|---|---|
 | type | 'not-found-page' \| 'not-found-game' \| 'load-failed' | 에러 종류 |
 | loggedIn | boolean | 로그인 여부 (방송 패널 표시) |
-| overlayUrl | string | 표출 URL (방송 패널로 넘김) |
 | connected | boolean | OBS 연결 여부 (방송 패널로 넘김) |
 | wide | boolean | 넓게 선택 여부 (로그인 후에만 의미 있음. 화면 조건은 CSS가 판단) |
 

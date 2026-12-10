@@ -39,12 +39,13 @@
 | 동작 | emit |
 |---|---|
 | [취소] | `cancel` |
-| [복사] (표출 URL) | `copy-url` |
 | [측정] | `start` |
 | [보였어요] | `seen` |
 | [다시] | `retry` |
 | 결과 숫자 직접 수정 | `update:result` (숫자) |
 | [저장] | `save` |
+
+- 표출 URL 칸과 [복사]는 `overlay` 스토어를 직접 씀 (`overlayUrl`, `copyUrl()`. `broadcast-panel.md` "스토어로 직접 처리"와 같음). props·emit으로 넘기지 않음
 
 ## props — 조작 화면 모달
 | 이름 | 타입 | 설명 |
@@ -55,7 +56,6 @@
 | failReason | 'too-early' \| 'timeout' | 실패 이유 |
 | values | number[] | 3회 측정값 |
 | result | number | 평균 (소수점 한 자리), 수정 가능 |
-| overlayUrl | string | 표출 URL |
 
 ## props — 표출 화면 조각
 | 이름 | 타입 | 설명 |
