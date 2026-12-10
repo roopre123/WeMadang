@@ -33,6 +33,7 @@ const emit = defineEmits<{
     <h3 class="text-subheading key-change-confirm-title">방송 화면 주소 변경</h3>
     <div class="text-body key-change-confirm-desc">
       <p>주소를 바꾸면 지금 OBS에 넣어둔 주소는 바로 안 나와요.</p>
+      <p>미리보기는 새 주소로 바로 바뀌지만, OBS에는 새 주소를 직접 다시 넣어야 해요.</p>
       <p>방송 중이라면 방송 화면이 사라지니 주의해주세요.</p>
     </div>
     <div class="key-change-confirm-actions">
