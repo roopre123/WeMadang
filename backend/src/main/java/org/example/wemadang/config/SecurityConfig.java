@@ -48,6 +48,9 @@ public class SecurityConfig {
                         // 방송 송출용 화면의 오버레이 키 검증
                         .requestMatchers(HttpMethod.GET,"/overlay/{key}").permitAll()
 
+                        // csrf 요청 엔드포인트
+                        .requestMatchers(HttpMethod.GET, "/auth/csrf").permitAll()
+
                         // 나머지는 전부 로그인 필요 (항상 맨 마지막)
                         .anyRequest().authenticated()
                 )

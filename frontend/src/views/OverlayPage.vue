@@ -2,13 +2,35 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
+import type { Client } from '@stomp/stompjs'
+import { createStompClient } from '@/api/stomp'
+
 import OverlayIdle from '@/components/overlay/OverlayIdle.vue'
+import type { OverlayMessage } from '@/types/overlay'
 
 const key = String(useRoute().params.key)
-
 const status = ref<'checking' | 'ok' | 'invalid'>('checking')
-
 let retryTimer: ReturnType<typeof setTimeout> | undefined
+
+let client: Client | undefined
+
+function connect() {
+  client = createStompClient()
+
+  client.onConnect = () => {
+    client?.subscribe('/topic/overlay/' + key, (message) => {
+      const data = JSON.parse(message.body) as OverlayMessage
+
+      // 주소가 변경되면 지금 연결은 더이상 쓸 수 없어져서 다 버림
+      if (data.type === 'KEY_CHANGED') {
+        status.value = 'invalid'
+        client?.deactivate()
+      }
+    })
+  }
+  // 실제 연결 시작
+  client.activate()
+}
 
 async function checkKey() {
   try {
@@ -16,6 +38,7 @@ async function checkKey() {
 
     if (res.ok) {
       status.value = 'ok'
+      connect()
       return
     }
 
@@ -31,7 +54,11 @@ async function checkKey() {
 
 onMounted(checkKey)
 
-onBeforeUnmount(() => clearTimeout(retryTimer))
+onBeforeUnmount(() => {
+  clearTimeout(retryTimer)
+  // 연결 끊고 다시 연결도 멈춤
+  client?.deactivate()
+})
 </script>
 <template>
   <OverlayIdle :invalid-key="status === 'invalid'" />

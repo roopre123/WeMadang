@@ -1,5 +1,6 @@
 package org.example.wemadang.streamer;
 
+import org.example.wemadang.overlay.dto.OverlayKeyChange;
 import org.example.wemadang.streamer.domain.Streamer;
 import org.example.wemadang.streamer.repository.StreamerRepository;
 import org.example.wemadang.streamer.repository.StreamerSettingsRepository;
@@ -39,13 +40,13 @@ public class StreamerOverlayKeyServiceTest {
 
         String key = streamerService.findOverlayKey(streamer.getId());
 
-        String changeKey = streamerService.changeOverlayKey(streamer.getId());
+        OverlayKeyChange keys = streamerService.changeOverlayKey(streamer.getId());
 
-        assertThat(key).isNotEqualTo(changeKey);
+        assertThat(keys.newKey()).isNotEqualTo(key);
 
         String key_new = streamerService.findOverlayKey(streamer.getId());
 
-        assertThat(changeKey).isEqualTo(key_new);
+        assertThat(keys.newKey()).isEqualTo(key_new);
 
 
     }
@@ -56,4 +57,5 @@ public class StreamerOverlayKeyServiceTest {
             streamerRepository.deleteById(saveId);
         }
     }
+
 }

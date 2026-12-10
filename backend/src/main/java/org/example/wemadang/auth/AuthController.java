@@ -21,6 +21,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -276,5 +277,10 @@ public class AuthController {
         // 세션 통째로 삭제 (시큐리티 로그인 정보, 토큰, hex 전부 같이 사라짐)
         session.invalidate();
         return ResponseEntity.ok(Map.of("redirect", "/?withdraw=ok"));
+    }
+
+    @GetMapping("/csrf")
+    public CsrfToken csrf(CsrfToken token) {
+        return token;
     }
 }

@@ -2,6 +2,8 @@ package org.example.wemadang.streamer;
 
 import org.example.wemadang.auth.LoginUser;
 import org.example.wemadang.config.SecurityConfig;
+import org.example.wemadang.overlay.dto.OverlayKeyChange;
+import org.example.wemadang.overlay.service.OverlayMessageSender;
 import org.example.wemadang.streamer.controller.StreamerController;
 import org.example.wemadang.streamer.service.StreamerService;
 import org.junit.jupiter.api.DisplayName;
@@ -37,6 +39,9 @@ public class StreamerOverlayKeyControllerTest {
     @MockitoBean
     StreamerService streamerService;
 
+    @MockitoBean
+    OverlayMessageSender messageSender;
+
     // loginAs()가 만드는 것과 같은 로그인 정보 (streamerId 1)
     private UsernamePasswordAuthenticationToken loginUser() {
         return UsernamePasswordAuthenticationToken.authenticated(
@@ -63,18 +68,20 @@ public class StreamerOverlayKeyControllerTest {
     @Test
     @DisplayName("POST + 로그인 => 키 변경")
     void postLoginUserOverlayKey() throws Exception {
-        String key = "a".repeat(32);
+        String oldKey = "a".repeat(32);
+        String newKey = "b".repeat(32);
 
-        given(streamerService.changeOverlayKey(1L)).willReturn(key);
+        given(streamerService.changeOverlayKey(1L)).willReturn(new OverlayKeyChange(oldKey, newKey));
 
         mockMvc.perform(
                         post("/streamer/overlayKey")
                                 .with(authentication(loginUser()))
                                 .with(csrf())
                 ).andExpect(status().isOk())
-                .andExpect(jsonPath("$.overlayUri").value("http://localhost:5173/overlay/" + key));
+                .andExpect(jsonPath("$.overlayUri").value("http://localhost:5173/overlay/" + newKey));
 
         // 서비스가 같은 키를 주기로 정해놨으니 키가 변하는건 생각하지 말고 응답하는지만 확인
+        verify(messageSender).sendKeyChanged(oldKey);
     }
 
     @Test

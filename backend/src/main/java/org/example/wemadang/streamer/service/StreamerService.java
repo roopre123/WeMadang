@@ -2,6 +2,7 @@ package org.example.wemadang.streamer.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.common.Hasher;
+import org.example.wemadang.overlay.dto.OverlayKeyChange;
 import org.example.wemadang.streamer.domain.Streamer;
 import org.example.wemadang.streamer.exception.StreamerNotFoundException;
 import org.example.wemadang.streamer.repository.StreamerRepository;
@@ -52,14 +53,16 @@ public class StreamerService {
     }
 
     @Transactional
-    public String changeOverlayKey(Long id) {
+    public OverlayKeyChange changeOverlayKey(Long id) {
         Optional<Streamer> result = streamerRepository.findById(id);
         if(result.isEmpty()){
             throw new StreamerNotFoundException(id);
         }
         Streamer streamer = result.get();
+        String oldKey = streamer.getOverlayKey();
         streamer.changeOverlayKey();
-        return streamer.getOverlayKey();
+        String newKey = streamer.getOverlayKey();
+        return new OverlayKeyChange(oldKey, newKey);
     }
 
     public boolean validateOverlayKey(String key) {

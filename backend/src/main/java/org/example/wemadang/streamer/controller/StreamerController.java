@@ -2,6 +2,8 @@ package org.example.wemadang.streamer.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.auth.LoginUser;
+import org.example.wemadang.overlay.dto.OverlayKeyChange;
+import org.example.wemadang.overlay.service.OverlayMessageSender;
 import org.example.wemadang.streamer.service.StreamerService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -25,8 +27,12 @@ public class StreamerController {
 
     private final StreamerService streamerService;
 
-    public StreamerController(StreamerService streamerService) {
+    private final OverlayMessageSender messageSender;
+
+    public StreamerController(StreamerService streamerService,
+                              OverlayMessageSender messageSender) {
         this.streamerService = streamerService;
+        this.messageSender = messageSender;
     }
 
     @GetMapping("/overlayKey")
@@ -41,8 +47,9 @@ public class StreamerController {
     @PostMapping("/overlayKey")
     public ResponseEntity<Map<String, Object>> changeOverlayKey(@AuthenticationPrincipal LoginUser user) {
         Long id = user.streamerId();
-        String overlayKey = streamerService.changeOverlayKey(id);
-        String url = frontUrl + OVERLAY_URL + "/" + overlayKey;
+        OverlayKeyChange keys = streamerService.changeOverlayKey(id);
+        messageSender.sendKeyChanged(keys.oldKey());
+        String url = frontUrl + OVERLAY_URL + "/" + keys.newKey();
 
         return ResponseEntity.ok(Map.of("overlayUri", url));
     }
