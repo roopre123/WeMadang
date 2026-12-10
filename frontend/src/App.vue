@@ -10,9 +10,11 @@ import WithdrawConfirmModal from '@/components/WithdrawConfirmModal.vue'
 
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
+import { useToastStore } from '@/stores/toast'
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
+const toast = useToastStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -22,19 +24,8 @@ const visitCount = 0
 const playCount = 0
 const viewerCount = 0
 
-// 임시 값: 토스트는 아직 띄울 일이 없어 숨김. 연결 시 실제 메시지로 교체
-const toastVisible = ref(false)
-const toastMessage = ref('')
-const toastType = ref<'success' | 'error'>('success')
-
 // App 마운트 시 세션으로 사용자 정보 조회
 onMounted(() => auth.fetchMe())
-
-function showToast(message: string, type: 'success' | 'error') {
-  toastMessage.value = message
-  toastVisible.value = true
-  toastType.value = type
-}
 
 // 로그인 상태 확인하는 부분인데
 // 함수에 싸서 넣는거랑 바로 route.query.login 넣는거랑 해석이 다름
@@ -52,8 +43,8 @@ function getWithdrawQuery() {
 }
 
 function onLoginQueryChange(v: unknown) {
-  if (v === 'ok') showToast('로그인했어요', 'success')
-  if (v === 'fail') showToast('로그인에 실패했어요', 'error')
+  if (v === 'ok') toast.show('로그인했어요', 'success')
+  if (v === 'fail') toast.show('로그인에 실패했어요', 'error')
   if (v) {
     // 현재 주소의 ? 를 복사 이후에 login 결과만 지운다. 그걸 다시 주소로 변경한다
     const query = { ...route.query }
@@ -62,9 +53,9 @@ function onLoginQueryChange(v: unknown) {
   }
 }
 function onSignUpQueryChange(v: unknown) {
-  if (v === 'ok') showToast('회원가입에 성공했어요', 'success')
-  if (v === 'cancel') showToast('회원가입을 취소했어요', 'success')
-  if (v === 'fail') showToast('회원가입에 실패했어요', 'error')
+  if (v === 'ok') toast.show('회원가입에 성공했어요', 'success')
+  if (v === 'cancel') toast.show('회원가입을 취소했어요', 'success')
+  if (v === 'fail') toast.show('회원가입에 실패했어요', 'error')
   if (v) {
     // 현재 주소의 ? 를 복사 이후에 signup 결과만 지운다. 그걸 다시 주소로 변경한다
     const query = { ...route.query }
@@ -73,7 +64,7 @@ function onSignUpQueryChange(v: unknown) {
   }
 }
 function onWithdrawQueryChange(v: unknown) {
-  if (v === 'ok') showToast('회원 탈퇴에 성공했어요', 'success')
+  if (v === 'ok') toast.show('회원 탈퇴에 성공했어요', 'success')
   if (v) {
     const query = { ...route.query }
     delete query.withdraw
@@ -88,9 +79,9 @@ watch(getWithdrawQuery, onWithdrawQueryChange, { immediate: true })
 async function onLogout() {
   const ok = await auth.logout()
   if (ok) {
-    showToast('로그아웃했어요.', 'success')
+    toast.show('로그아웃했어요.', 'success')
     if (route.meta.requiresAuth) router.replace('/games')
-  } else showToast('로그아웃에 실패했어요.', 'error')
+  } else toast.show('로그아웃에 실패했어요.', 'error')
 }
 
 function onNavigate(menu: string) {
@@ -103,7 +94,7 @@ async function onWithdraw() {
   const redirect = await auth.withdraw()
 
   if (redirect) router.replace(redirect)
-  else showToast('탈퇴에 실패했어요', 'error')
+  else toast.show('탈퇴에 실패했어요', 'error')
 }
 
 // 지금 보는 약관 문서 (푸터 링크 굵게 표시용)
@@ -151,10 +142,10 @@ const activeLegal = computed(() => {
     />
 
     <AppToast
-      v-if="toastVisible"
-      :message="toastMessage"
-      :type="toastType"
-      @hide="toastVisible = false"
+      v-if="toast.visible"
+      :message="toast.message"
+      :type="toast.type"
+      @hide="toast.visible = false"
     />
 
     <AppModal :open="auth.loginConfirmOpen" @close="auth.cancelLogin">

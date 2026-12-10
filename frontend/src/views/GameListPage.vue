@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { ref, onMounted, watchEffect, onBeforeUnmount } from 'vue'
+import { ref, onMounted, watchEffect, onBeforeUnmount, watch } from 'vue'
 import GameSelectView from '@/views/GameSelectView.vue'
 import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
 import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
 import type { Game } from '@/types/game'
 import { fetchGames } from '@/api/games'
-import { useAuthStore } from '@/stores/auth'
 import { useRouter, useRoute } from 'vue-router'
-import { useLayoutStore } from '@/stores/layout'
 
+import { useAuthStore } from '@/stores/auth'
+import { useLayoutStore } from '@/stores/layout'
+import { useOverlayStore } from '@/stores/overlay.ts'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter()
 const route = useRoute()
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
+const overlay = useOverlayStore()
+const toast = useToastStore()
 
 const panelOpen = ref(true)
 
@@ -94,6 +98,25 @@ watchEffect(() => {
 onBeforeUnmount(() => {
   layout.panelShown = false
 })
+
+watch(
+  () => auth.loggedIn,
+  (loggedIn) => {
+    if (loggedIn) overlay.fetchOverlayUrl()
+  },
+  { immediate: true },
+)
+
+async function onCopyUrl() {
+  if (!overlay.overlayUrl) return
+
+  try {
+    await navigator.clipboard.writeText(overlay.overlayUrl)
+    toast.show('주소를 복사했어요', 'success')
+  } catch {
+    toast.show('주소를 복사하지 못했어요', 'error')
+  }
+}
 </script>
 <template>
   <GameSelectView
@@ -113,6 +136,8 @@ onBeforeUnmount(() => {
     @toggle-panel="panelOpen = !panelOpen"
     :wide="layout.wide"
     @toggle-wide="layout.toggleWide"
+    :overlay-url="overlay.overlayUrl"
+    @copy-url="onCopyUrl"
   >
     <template #preview>
       <OverlayPreviewBox :wide="layout.wide">

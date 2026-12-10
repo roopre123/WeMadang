@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { csrfHeaders } from '@/api/csrf'
+import { useOverlayStore } from '@/stores/overlay'
 
 export const useAuthStore = defineStore('auth', () =>{
   const loggedIn = ref(false)
@@ -50,6 +51,8 @@ export const useAuthStore = defineStore('auth', () =>{
     } catch {
       return false
     }
+    // 로그아웃 하면 가지고 있던 키 지우기 위함!
+    useOverlayStore().clear()
     loggedIn.value = false
     channelName.value = ''
     return true
@@ -71,6 +74,7 @@ export const useAuthStore = defineStore('auth', () =>{
       if(!res.ok) return null
       const { redirect } = await res.json()
 
+      useOverlayStore().clear()
       loggedIn.value = false
       channelName.value = ''
       withdrawConfirmOpen.value = false
