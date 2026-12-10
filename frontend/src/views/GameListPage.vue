@@ -107,16 +107,7 @@ watch(
   { immediate: true },
 )
 
-async function onCopyUrl() {
-  if (!overlay.overlayUrl) return
 
-  try {
-    await navigator.clipboard.writeText(overlay.overlayUrl)
-    toast.show('주소를 복사했어요', 'success')
-  } catch {
-    toast.show('주소를 복사하지 못했어요', 'error')
-  }
-}
 </script>
 <template>
   <GameSelectView
@@ -137,7 +128,7 @@ async function onCopyUrl() {
     :wide="layout.wide"
     @toggle-wide="layout.toggleWide"
     :overlay-url="overlay.overlayUrl"
-    @copy-url="onCopyUrl"
+    @copy-url="overlay.copyUrl"
   >
     <template #preview>
       <OverlayPreviewBox :wide="layout.wide">

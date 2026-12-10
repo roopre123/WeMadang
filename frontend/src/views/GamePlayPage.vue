@@ -5,6 +5,7 @@ import type { Game } from '@/types/game'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
+import { useOverlayStore } from '@/stores/overlay'
 
 import ErrorView from '@/views/ErrorView.vue'
 import GamePlayView from '@/views/GamePlayView.vue'
@@ -15,6 +16,7 @@ import InterviewScreen from '@/components/games/InterviewScreen.vue'
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
+const overlay = useOverlayStore()
 
 const router = useRouter()
 const route = useRoute()
@@ -59,6 +61,8 @@ onBeforeUnmount(() => {
     @back="router.push('/games')"
     :wide="layout.wide"
     @toggle-wide="layout.toggleWide"
+    :overlay-url="overlay.overlayUrl"
+    @copy-url="overlay.copyUrl"
   >
     <Component v-if="status === 'ok' && game" :is="screens[game.screen]" />
 

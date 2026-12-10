@@ -11,10 +11,13 @@ import WithdrawConfirmModal from '@/components/WithdrawConfirmModal.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
 import { useToastStore } from '@/stores/toast'
+import { useOverlayStore } from '@/stores/overlay'
+
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
 const toast = useToastStore()
+const overlay = useOverlayStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -103,6 +106,13 @@ const activeLegal = computed(() => {
   if (route.path === '/privacy') return 'privacy'
   return ''
 })
+
+watch(
+  () => auth.loggedIn,
+  (loggedIn) => {
+    if (loggedIn) overlay.fetchOverlayUrl()
+  }
+)
 
 </script>
 
