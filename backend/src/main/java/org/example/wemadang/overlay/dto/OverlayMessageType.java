@@ -9,5 +9,6 @@ package org.example.wemadang.overlay.dto;
 public enum OverlayMessageType {
 
     /** 표출 키가 바뀜. 예전 키 채널로 보냄 → 표출 페이지는 "주소가 바뀌었어요" 안내 + 연결 끊기 */
-    KEY_CHANGED
+    KEY_CHANGED,
+    GAME_LIST
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
@@ -13,11 +13,13 @@ import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
 import { useToastStore } from '@/stores/toast'
 import { useOverlayStore } from '@/stores/overlay'
+import { useControlSocketStore } from '@/stores/controlSocket'
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
 const toast = useToastStore()
 const overlay = useOverlayStore()
+const controlSocket = useControlSocketStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -109,8 +111,18 @@ const activeLegal = computed(() => {
 
 watch(
   () => auth.loggedIn,
-  (loggedIn) => {
-    if (loggedIn) overlay.fetchOverlayUrl()
+  async (loggedIn) => {
+    if (!loggedIn) {
+      controlSocket.disconnect()
+      return
+    }
+    overlay.fetchOverlayUrl()
+
+    await router.isReady()
+
+    if (route.meta.noFrame) return
+
+    controlSocket.connect()
   },
 )
 </script>

@@ -3,6 +3,7 @@ package org.example.wemadang.auth;
 import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.common.Hasher;
 import org.example.wemadang.config.SecurityConfig;
+import org.example.wemadang.overlay.service.OverlayStateStore;
 import org.example.wemadang.streamer.service.StreamerService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,8 +26,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 
 // [구조] AuthController + 스프링 MVC만 띄움
@@ -48,6 +48,9 @@ class AuthControllerTest {
 
     @MockitoBean
     Hasher hasher;
+
+    @MockitoBean
+    OverlayStateStore overlayStore;
 
     // 로그아웃하면 세션이 지워지고 204
     @Test

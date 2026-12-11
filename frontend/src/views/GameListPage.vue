@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { ref, onMounted, watchEffect, onBeforeUnmount, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import GameSelectView from '@/views/GameSelectView.vue'
 import type { Game } from '@/types/game'
 import { fetchGames } from '@/api/games'
-import { useRouter, useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
 import { useLayoutStore } from '@/stores/layout'
-import { useToastStore } from '@/stores/toast'
+import { useControlSocketStore } from '@/stores/controlSocket'
 
 const router = useRouter()
 const route = useRoute()
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
-const toast = useToastStore()
+const controlSocket = useControlSocketStore()
 
 const panelOpen = ref(true)
 
 const q = route.query
 const category = ref(typeof q.category === 'string' ? q.category : '')
-const sort = ref(q.sort === 'POPULAR' ? 'POPULAR' : 'default')
+const sort = ref(q.sort === 'popular' ? 'popular' : 'default')
 const keyword = ref(typeof q.keyword === 'string' ? q.keyword : '')
 const page = ref(Number(q.page) >= 1 ? Number(q.page) : 1)
 
@@ -42,13 +42,26 @@ async function loadGames() {
   }
 }
 
-onMounted(loadGames)
+function sendState() {
+  controlSocket.sendGameList({
+    category: category.value,
+    sort: sort.value,
+    keyword: keyword.value,
+    page: page.value,
+  })
+}
+
+onMounted(() => {
+  loadGames()
+  sendState()
+})
 
 function onChangeCategory(value: string) {
   category.value = value
   page.value = 1
   syncQuery()
   loadGames()
+  sendState()
 }
 
 function onChangeSort(value: string) {
@@ -56,6 +69,7 @@ function onChangeSort(value: string) {
   page.value = 1
   syncQuery()
   loadGames()
+  sendState()
 }
 
 function onSearch(value: string) {
@@ -63,12 +77,14 @@ function onSearch(value: string) {
   page.value = 1
   syncQuery()
   loadGames()
+  sendState()
 }
 
 function onChangePage(value: number) {
   page.value = value
   syncQuery()
   loadGames()
+  sendState()
 }
 
 function onSelectGame(id: number) {
@@ -94,7 +110,6 @@ watchEffect(() => {
 onBeforeUnmount(() => {
   layout.panelShown = false
 })
-
 </script>
 <template>
   <GameSelectView
@@ -115,6 +130,5 @@ onBeforeUnmount(() => {
     :wide="layout.wide"
     @toggle-wide="layout.toggleWide"
   >
-
   </GameSelectView>
 </template>

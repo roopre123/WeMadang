@@ -11,5 +11,5 @@ public interface StreamerRepository extends JpaRepository<Streamer, Long> {
 
     Boolean existsByChannelHash(String hex);
 
-    boolean existsByOverlayKey(String key);
+    Optional<Streamer> findByOverlayKey(String key);
 }

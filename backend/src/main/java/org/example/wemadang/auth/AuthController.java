@@ -8,6 +8,7 @@ import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse;
 import org.example.wemadang.common.ChzzkApiException;
 import org.example.wemadang.common.Hasher;
+import org.example.wemadang.overlay.service.OverlayStateStore;
 import org.example.wemadang.streamer.domain.Streamer;
 import org.example.wemadang.streamer.service.StreamerService;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +28,10 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.*;
+import java.util.Base64;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -40,6 +44,7 @@ public class AuthController {
     private final ChzzkClient chzzkClient;
     private final StreamerService streamerService;
     private final Hasher hasher;
+    private final OverlayStateStore overlayStore;
 
     // SecurityContext를 세션에 저장 조회하는 도구
     // Security가 다음 요청 때 같은 세션 키에서 꺼내 로그인 상태를 알아냄
@@ -48,11 +53,12 @@ public class AuthController {
 
     public AuthController(ChzzkClient chzzkClient,
                           StreamerService streamerService,
-                          Hasher hasher
-                          ) {
+                          Hasher hasher,
+                          OverlayStateStore overlayStore) {
         this.hasher = hasher;
         this.chzzkClient = chzzkClient;
         this.streamerService = streamerService;
+        this.overlayStore = overlayStore;
     }
 
     // 치지직 로그인 화면
@@ -275,8 +281,8 @@ public class AuthController {
         // 시큐리티에서 회원 검증을 하기 떄문에 탈퇴 기능에서 딱히 검증 없어도 됨...!
 
         Long id = user.streamerId();
-
         streamerService.withdrawStreamer(id);
+        overlayStore.delete(id);
         // 세션 통째로 삭제 (시큐리티 로그인 정보, 토큰, hex 전부 같이 사라짐)
         session.invalidate();
         return ResponseEntity.ok(Map.of("redirect", "/?withdraw=ok"));
