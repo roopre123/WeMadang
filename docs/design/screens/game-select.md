@@ -109,8 +109,8 @@
 | 동작 | emit |
 |---|---|
 | [시작하기] 클릭 | `select-game` (게임 id) |
-| 분류 버튼 클릭 | `change-category` ('' \| 'quiz' \| 'debate' \| 'interview') |
-| 정렬 버튼 클릭 | `change-sort` ('default' \| 'popular') |
+| 분류 버튼 클릭 | `change-category` (null \| 'QUIZ' \| 'DEBATE' \| 'INTERVIEW') |
+| 정렬 버튼 클릭 | `change-sort` ('DEFAULT' \| 'POPULAR') |
 | 검색칸에서 Enter | `search` (검색어) |
 | 페이지 번호 클릭 | `change-page` (페이지 번호) |
 | 방송 패널 접기 / 펼치기 | `toggle-panel` |
@@ -126,8 +126,8 @@
 | 이름 | 타입 | 설명 |
 |---|---|---|
 | games | Game[] | 지금 페이지의 게임 (최대 9개) |
-| category | string | 지금 분류 ('' = 전체) |
-| sort | string | 지금 정렬 ('default' = 기본순, 'popular' = 인기순) |
+| category | GameCategory \| null | 지금 분류 (null = 전체) |
+| sort | GameSort | 지금 정렬 ('DEFAULT' = 기본순, 'POPULAR' = 인기순) |
 | keyword | string | 지금 검색어 |
 | page | number | 지금 페이지 (1부터) |
 | totalPages | number | 전체 페이지 수 |
@@ -137,10 +137,11 @@
 | wide | boolean | 넓게 선택 여부 (방송 패널로 넘기고 배치에도 씀. 화면 조건은 CSS가 판단) |
 
 - 방송 패널 미리보기는 패널이 표출 페이지 iframe으로 직접 그림 (`broadcast-panel.md`). 이 화면은 넣지 않음 (슬롯 없음)
-- 화면 값('quiz', 'popular' 등)을 API 요청 값(QUIZ, POPULAR 등)으로 바꾸는 건 부모(화면 연결)가 함
+- 분류·정렬 값은 서버와 같은 대문자 타입 (`src/types/game.ts`의 GameCategory, GameSort). 화면·주소 쿼리·게임 목록 API·웹소켓에 그대로 씀 (변환 없음, 개발-44)
+- 주소 쿼리 (`?category=QUIZ&sort=POPULAR`)는 정해진 값일 때만 받고, 아니면 전체·기본순으로 열림 (부모 `GameListPage`가 처리)
 
 Game : `{ id, name, description, category, screen, icon, color }`
-- category : 'quiz' \| 'debate' \| 'interview' (화면 표시는 퀴즈형 / 토론형 / 면담형)
+- category : 'QUIZ' \| 'DEBATE' \| 'INTERVIEW' (화면 표시는 퀴즈형 / 토론형 / 면담형)
 - icon : 아이콘 이름, color : 아이콘 색 이름 (design-rules.md "게임 아이콘")
 
 ## 문구

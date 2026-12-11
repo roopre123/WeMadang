@@ -50,8 +50,8 @@
 | 이름 | 타입 | 설명 |
 |---|---|---|
 | games | Game[] | 지금 페이지의 게임 (최대 9개). game-select.md와 같은 모양 |
-| category | string | 지금 분류 |
-| sort | string | 지금 정렬 ('default' \| 'popular') |
+| category | GameCategory \| null | 지금 분류 (null = 전체) |
+| sort | GameSort | 지금 정렬 ('DEFAULT' \| 'POPULAR') |
 | page | number | 지금 페이지 |
 | totalPages | number | 전체 페이지 |
 
