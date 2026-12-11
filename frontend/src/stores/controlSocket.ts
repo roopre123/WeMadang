@@ -3,7 +3,7 @@ import { createStompClient } from '@/api/stomp'
 
 import type { Client } from '@stomp/stompjs'
 import type { GameListMessage } from '@/types/overlay'
-import type { SearchParams } from '@/api/games'
+import type { SearchParams } from '@/types/game'
 
 export const useControlSocketStore = defineStore('controlSocket', () => {
   let client: Client | null = null
@@ -24,16 +24,9 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     lastState = null
   }
 
-  // 게임 목록 상태 보내기
-  // ※ 화면 값(소문자, 전체='')을 서버 값(대문자, 전체=null)으로 여기서만 바꿈. 개발-44에서 없앨 변환
-  function sendGameList({ category, sort, keyword, page }: SearchParams) {
-    lastState = {
-      type: 'GAME_LIST',
-      category: category === '' ? null : (category.toUpperCase() as GameListMessage['category']),
-      sort: sort.toUpperCase() as GameListMessage['sort'],
-      keyword: keyword === '' ? null : keyword,
-      page,
-    }
+  // 게임 목록 상태 보내기 (화면 조건 그대로. 변환 없음)
+  function sendGameList(params: SearchParams) {
+    lastState = { type: 'GAME_LIST', ...params }
     publishLastState()
   }
 

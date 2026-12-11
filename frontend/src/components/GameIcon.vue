@@ -5,7 +5,7 @@
   props:
     name: string                          — Tabler 아이콘 이름 (games.icon, 예: 'ball-football'). 없거나 틀리면 분류 기본 아이콘 + gray
     color: string                         — 색 이름 (games.color: purple|amber|teal|pink|green|gray)
-    category: 'quiz'|'debate'|'interview' — 분류 (기본 아이콘 선택용)
+    category: 'QUIZ'|'DEBATE'|'INTERVIEW' — 분류 (기본 아이콘 선택용)
     size: 'card'|'tile'|'hero'            — 상자 40 / 72 / 96 (안의 아이콘 24 / 40 / 56)
 
   emits: 없음
@@ -14,21 +14,24 @@
   불러오는 동안은 빈 색 상자. 이름이 비었거나 틀리면 분류 기본 아이콘 + gray.
 -->
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
 import type { Component } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { IconMessages, IconQuestionMark, IconScale } from '@tabler/icons-vue'
 import type { GameCategory } from '@/types/game'
 
-const props = withDefaults(defineProps<{
-  name?: string
-  color?: string
-  category: GameCategory
-  size?: 'card' | 'tile' | 'hero'
-}>(), {
-  name: '',
-  color: '',
-  size: 'card',
-})
+const props = withDefaults(
+  defineProps<{
+    name?: string
+    color?: string
+    category: GameCategory
+    size?: 'card' | 'tile' | 'hero'
+  }>(),
+  {
+    name: '',
+    color: '',
+    size: 'card',
+  },
+)
 
 // Tabler 아이콘 파일마다 따로 불러오는 함수 (실제로 쓰는 아이콘만 그때 받아옴)
 const loaders = import.meta.glob<Component>(
@@ -37,9 +40,9 @@ const loaders = import.meta.glob<Component>(
 )
 
 const defaultIcons: Record<GameCategory, Component> = {
-  quiz: IconQuestionMark,
-  debate: IconScale,
-  interview: IconMessages,
+  QUIZ: IconQuestionMark,
+  DEBATE: IconScale,
+  INTERVIEW: IconMessages,
 }
 
 const colors = ['purple', 'amber', 'teal', 'pink', 'green', 'gray']
@@ -83,13 +86,23 @@ watch(
 )
 
 const iconComponent = computed(() =>
-  status.value === 'ready' ? loaded.value : status.value === 'fallback' ? defaultIcons[props.category] : null,
+  status.value === 'ready'
+    ? loaded.value
+    : status.value === 'fallback'
+      ? defaultIcons[props.category]
+      : null,
 )
-const colorName = computed(() => (status.value !== 'fallback' && colors.includes(props.color) ? props.color : 'gray'))
+const colorName = computed(() =>
+  status.value !== 'fallback' && colors.includes(props.color) ? props.color : 'gray',
+)
 </script>
 
 <template>
-  <div class="game-icon" :class="[`game-icon-${size}`, `game-icon-${colorName}`]" aria-hidden="true">
+  <div
+    class="game-icon"
+    :class="[`game-icon-${size}`, `game-icon-${colorName}`]"
+    aria-hidden="true"
+  >
     <component :is="iconComponent" v-if="iconComponent" :size="iconSizes[size]" stroke="2" />
   </div>
 </template>

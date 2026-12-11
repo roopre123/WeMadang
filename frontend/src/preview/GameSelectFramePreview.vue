@@ -11,6 +11,7 @@ import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import GameSelectView from '@/views/GameSelectView.vue'
 import { useOverlayStore } from '@/stores/overlay'
+import type { GameCategory, GameSort } from '@/types/game'
 import { makeGames } from './sampleGames'
 
 const query = useRoute().query
@@ -22,8 +23,8 @@ const PAGE_SIZE = 9
 const total = dataSize === 'one' ? 6 : dataSize === 'many' ? 100 : 21
 const allGames = makeGames(total)
 
-const category = ref('')
-const sort = ref('default')
+const category = ref<GameCategory | null>(null)
+const sort = ref<GameSort>('DEFAULT')
 const keyword = ref(state === 'empty' ? '없는 게임 이름' : '')
 const page = ref(1)
 const panelOpen = ref(state !== 'closed')
@@ -36,17 +37,17 @@ const filtered = computed(() => {
   const list = allGames.filter(
     (g) => (!category.value || g.category === category.value) && g.name.includes(keyword.value),
   )
-  return sort.value === 'popular' ? [...list].sort((a, b) => plays(b.id) - plays(a.id) || a.id - b.id) : list
+  return sort.value === 'POPULAR' ? [...list].sort((a, b) => plays(b.id) - plays(a.id) || a.id - b.id) : list
 })
 const totalPages = computed(() => Math.max(Math.ceil(filtered.value.length / PAGE_SIZE), 1))
 const games = computed(() => filtered.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
 
-function onChangeCategory(value: string) {
+function onChangeCategory(value: GameCategory | null) {
   category.value = value
   page.value = 1
 }
 
-function onChangeSort(value: string) {
+function onChangeSort(value: GameSort) {
   sort.value = value
   page.value = 1
 }

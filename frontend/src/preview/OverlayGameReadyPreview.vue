@@ -27,10 +27,10 @@ const samples = [
 ] as const
 
 const games: Record<typeof sample.value, Game> = {
-  normal: { id: 1, name: '밸런스 토론', description: '', category: 'debate', screen: 'debate', icon: 'scale', color: 'purple' },
-  long: { id: 2, name: '유튜브 랭킹 퀴즈 시즌2 — 조회수 순위를 맞혀 보는 대규모 퀴즈 대결', description: '', category: 'quiz', screen: 'quiz', icon: 'trophy', color: 'pink' },
-  longer: { id: 3, name: '유튜브 랭킹 퀴즈 시즌2 — 조회수 순위를 맞혀 보는 대규모 퀴즈 대결 특별 편 영상 속 장면과 노래와 인물까지 모두 맞혀 보는 최종 결승전 이야기', description: '', category: 'quiz', screen: 'quiz', icon: 'trophy', color: 'pink' },
-  noicon: { id: 4, name: '아이콘 없는 면담', description: '', category: 'interview', screen: 'interview', icon: '', color: '' },
+  normal: { id: 1, name: '밸런스 토론', description: '', category: 'DEBATE', screen: 'debate', icon: 'scale', color: 'purple' },
+  long: { id: 2, name: '유튜브 랭킹 퀴즈 시즌2 — 조회수 순위를 맞혀 보는 대규모 퀴즈 대결', description: '', category: 'QUIZ', screen: 'quiz', icon: 'trophy', color: 'pink' },
+  longer: { id: 3, name: '유튜브 랭킹 퀴즈 시즌2 — 조회수 순위를 맞혀 보는 대규모 퀴즈 대결 특별 편 영상 속 장면과 노래와 인물까지 모두 맞혀 보는 최종 결승전 이야기', description: '', category: 'QUIZ', screen: 'quiz', icon: 'trophy', color: 'pink' },
+  noicon: { id: 4, name: '아이콘 없는 면담', description: '', category: 'INTERVIEW', screen: 'interview', icon: '', color: '' },
 }
 
 const game = computed(() => games[sample.value])

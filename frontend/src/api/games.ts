@@ -1,21 +1,14 @@
-import type { Game, GameCategory } from '@/types/game'
+import type { Game, GameCategory, SearchParams } from '@/types/game'
 
-export type SearchParams = {
-  category: string
-  sort: string
-  keyword: string
-  page: number
-}
-
-// 서버가 보내 주는 게임 하나 (대문자)
+// 서버가 보내 주는 게임 하나
 interface ApiGame {
   id: number
   name: string
   description: string
-  category: 'QUIZ' | 'DEBATE' | 'INTERVIEW'
-  screen: string
+  category: GameCategory
   icon: string | null
   color: string
+  screen: string
 }
 
 // 서버가 보내 주는 응답 전체
@@ -25,22 +18,26 @@ interface ApiGameList {
   totalPages: number
 }
 
-
-// 화면에 돌려줄 결과 (소문자로 바꾼 Game)
+// 화면에 돌려줄 결과
 export interface GameList {
   games: Game[]
   page: number
   totalPages: number
 }
 
-export async function fetchGames({ category, sort, keyword, page }: SearchParams): Promise<GameList> {
+export async function fetchGames({
+  category,
+  sort,
+  keyword,
+  page,
+}: SearchParams): Promise<GameList> {
   const params = new URLSearchParams()
 
-  if (category !== '') {
-    params.set('category', category.toUpperCase())
+  if (category) {
+    params.set('category', category)
   }
 
-  params.set('sort', sort.toUpperCase())
+  params.set('sort', sort)
 
   if (keyword !== '') {
     params.set('keyword', keyword)
@@ -49,14 +46,12 @@ export async function fetchGames({ category, sort, keyword, page }: SearchParams
   params.set('page', String(page))
 
   const res = await fetch('/api/games?' + params.toString(), { method: 'GET' })
-
   if (!res.ok) throw new Error('게임 목록을 불러오지 못했어요.')
 
   const data: ApiGameList = await res.json()
-
   const games: Game[] = data.games.map(toGame)
 
-  return {games, page: data.page, totalPages: data.totalPages}
+  return { games, page: data.page, totalPages: data.totalPages }
 }
 
 export async function fetchGame(id: string): Promise<Game | null> {
@@ -70,9 +65,10 @@ export async function fetchGame(id: string): Promise<Game | null> {
   return toGame(data)
 }
 
-function toGame(game: ApiGame) :Game{
-  return {...game,
-    category: game.category.toLowerCase() as GameCategory,
+function toGame(game: ApiGame): Game {
+  return {
+    ...game,
+    category: game.category,
     color: game.color.toLowerCase(),
     icon: game.icon ?? '',
   }

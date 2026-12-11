@@ -1,3 +1,5 @@
+import type { SearchParams } from '@/types/game'
+
 /**
  * 서버가 표출 페이지(/topic/overlay/{키})로 보내는 메시지 모양.
  * type 글자로 종류를 나눔. 종류가 늘면 | 로 한 줄씩 이어 붙임.
@@ -11,10 +13,4 @@ export type OverlayMessage =
 
 
 /** 게임 목록 상태. 백엔드 overlay/dto/OverlayState.java 와 필드 이름, 값(대문자)을 똑같이 맞출 것 */
-export type GameListMessage = {
-  type: 'GAME_LIST'
-  category: 'QUIZ' | 'DEBATE' | 'INTERVIEW' | null // null = 전체
-  sort: 'DEFAULT' | 'POPULAR'
-  keyword: string | null // null = 검색어 없음
-  page: number
-}
+export type GameListMessage = { type: 'GAME_LIST' } & SearchParams

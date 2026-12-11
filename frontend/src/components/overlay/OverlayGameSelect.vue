@@ -4,8 +4,8 @@
 
   props:
     games: Game[]        — 지금 페이지의 게임 (최대 9개)
-    category: string     — 지금 분류 ('' = 전체)
-    sort: string         — 지금 정렬 ('default' | 'popular'). 지금 정렬 하나만 표시
+    category: GameCategory | null — 지금 분류 (null = 전체)
+    sort: GameSort       — 지금 정렬 ('DEFAULT' | 'POPULAR'). 지금 정렬 하나만 표시
     page: number         — 지금 페이지 (1부터)
     totalPages: number   — 전체 페이지 수
 
@@ -15,33 +15,44 @@
 import { computed } from 'vue'
 import { IconMessageCircle } from '@tabler/icons-vue'
 import GameIcon from '@/components/GameIcon.vue'
-import { categoryLabels, categoryTabs, sortTabs } from '@/types/game'
-import type { Game } from '@/types/game'
+import {
+  categoryLabels,
+  categoryTabs,
+  type Game,
+  type GameCategory,
+  type GameSort,
+  sortTabs,
+} from '@/types/game'
 import { pageWindow } from '@/utils/pagination'
 
-const props = withDefaults(defineProps<{
-  games?: Game[]
-  category?: string
-  sort?: string
-  page?: number
-  totalPages?: number
-}>(), {
-  games: () => [],
-  category: '',
-  sort: 'default',
-  page: 1,
-  totalPages: 1,
-})
+const props = withDefaults(
+  defineProps<{
+    games?: Game[]
+    category?: GameCategory | null
+    sort?: GameSort
+    page?: number
+    totalPages?: number
+  }>(),
+  {
+    games: () => [],
+    category: null,
+    sort: 'DEFAULT',
+    page: 1,
+    totalPages: 1,
+  },
+)
 
 const pageNumbers = computed(() => pageWindow(props.page, props.totalPages))
-const currentSort = computed(() => sortTabs.find((item) => item.value === props.sort) ?? sortTabs[0]!)
+const currentSort = computed(
+  () => sortTabs.find((item) => item.value === props.sort) ?? sortTabs[0]!,
+)
 </script>
 
 <template>
   <div class="overlay-screen">
     <div class="overlay-content">
       <div class="overlay-logo">
-        <img src="@/assets/logo.svg" width="56" height="56" alt="">
+        <img src="@/assets/logo.svg" width="56" height="56" alt="" />
         <span>위마당</span>
       </div>
 
@@ -50,13 +61,15 @@ const currentSort = computed(() => sortTabs.find((item) => item.value === props.
       <div class="overlay-categories">
         <span
           v-for="item in categoryTabs"
-          :key="item.value"
+          :key="item.label"
           class="overlay-chip overlay-category"
           :class="{ selected: category === item.value }"
         >
           {{ item.label }}
         </span>
-        <span class="overlay-chip overlay-category overlay-sort selected">{{ currentSort.label }}</span>
+        <span class="overlay-chip overlay-category overlay-sort selected">{{
+          currentSort.label
+        }}</span>
       </div>
 
       <ul v-if="games.length > 0" class="overlay-tiles">

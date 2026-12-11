@@ -4,8 +4,8 @@
 
   props:
     games: Game[]          — 지금 페이지의 게임 (최대 9개)
-    category: string       — 지금 분류 ('' = 전체)
-    sort: string           — 지금 정렬 ('default' = 기본순, 'popular' = 인기순)
+    category: GameCategory | null — 지금 분류 (null = 전체)
+    sort: GameSort         — 지금 정렬 ('DEFAULT' = 기본순, 'POPULAR' = 인기순)
     keyword: string        — 지금 검색어
     page: number           — 지금 페이지 (1부터)
     totalPages: number     — 전체 페이지 수
@@ -16,8 +16,8 @@
 
   emits:
     select-game(id)        — [시작하기] 클릭 (로그인 안 했으면 부모가 로그인으로 보냄)
-    change-category(value) — 분류 버튼 클릭 ('' | 'quiz' | 'debate' | 'interview')
-    change-sort(value)     — 정렬 버튼 클릭 ('default' | 'popular')
+    change-category(value) — 분류 버튼 클릭 (null | 'QUIZ' | 'DEBATE' | 'INTERVIEW')
+    change-sort(value)     — 정렬 버튼 클릭 ('DEFAULT' | 'POPULAR')
     search(keyword)        — 검색칸에서 Enter
     change-page(page)      — 페이지 번호 클릭
     toggle-panel           — (방송 패널) 접기 / 펼치기
@@ -37,15 +37,21 @@ import {
 } from '@tabler/icons-vue'
 import BroadcastPanel from '@/components/BroadcastPanel.vue'
 import GameIcon from '@/components/GameIcon.vue'
-import { categoryLabels, categoryTabs, sortTabs } from '@/types/game'
 import type { Game } from '@/types/game'
+import {
+  categoryLabels,
+  categoryTabs,
+  type GameCategory,
+  type GameSort,
+  sortTabs,
+} from '@/types/game'
 import { pageWindow } from '@/utils/pagination'
 
 const props = withDefaults(
   defineProps<{
     games?: Game[]
-    category?: string
-    sort?: string
+    category?: GameCategory | null
+    sort?: GameSort
     keyword?: string
     page?: number
     totalPages?: number
@@ -56,8 +62,8 @@ const props = withDefaults(
   }>(),
   {
     games: () => [],
-    category: '',
-    sort: 'default',
+    category: null,
+    sort: 'DEFAULT',
     keyword: '',
     page: 1,
     totalPages: 1,
@@ -70,8 +76,8 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'select-game': [id: number]
-  'change-category': [category: string]
-  'change-sort': [sort: string]
+  'change-category': [category: GameCategory | null]
+  'change-sort': [sort: GameSort]
   search: [keyword: string]
   'change-page': [page: number]
   'toggle-panel': []
@@ -118,7 +124,7 @@ const isLastPage = computed(() => props.page >= props.totalPages)
             <div class="category-buttons">
               <button
                 v-for="item in categoryTabs"
-                :key="item.value"
+                :key="item.label"
                 class="btn btn-sm btn-option"
                 :class="{ selected: category === item.value }"
                 @click="emit('change-category', item.value)"

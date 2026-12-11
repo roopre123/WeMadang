@@ -6,7 +6,7 @@ import type { Client } from '@stomp/stompjs'
 import { createStompClient } from '@/api/stomp'
 
 import OverlayIdle from '@/components/overlay/OverlayIdle.vue'
-import type { Game } from '@/types/game'
+import type { Game, GameCategory, GameSort } from '@/types/game'
 import type { GameListMessage, OverlayMessage } from '@/types/overlay'
 
 import { fetchGames } from '@/api/games'
@@ -20,22 +20,23 @@ let client: Client | undefined
 
 const gameList = ref<{
   games: Game[]
-  category: string
-  sort: string
+  category: GameCategory | null
+  sort: GameSort
   page: number
   totalPages: number
 } | null>(null)
 
+// 게임 목록 상태를 받아서 같은 조건으로 목록을 불러와 그림
 async function showGameList(state: GameListMessage) {
-  const params = {
-    category: state.category?.toLowerCase() ?? '', // null(전체) → ''
-    sort: state.sort.toLowerCase(),
-    keyword: state.keyword ?? '', // null(검색어 없음) → ''
-    page: state.page,
-  }
   try {
-    const result = await fetchGames(params) // 조작 화면과 같은 API, 같은 조건
-    gameList.value = { ...params, games: result.games, totalPages: result.totalPages }
+    const result = await fetchGames(state) // 받은 조건 그대로 API에 넘김
+    gameList.value = {
+      games: result.games,
+      category: state.category,
+      sort: state.sort,
+      page: state.page,
+      totalPages: result.totalPages,
+    }
   } catch (e) {
     console.error(e) // 못 불러오면 지금 화면 그대로 둠
   }

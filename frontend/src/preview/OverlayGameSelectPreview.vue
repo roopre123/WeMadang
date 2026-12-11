@@ -12,7 +12,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
 import OverlayPreviewBox from '@/components/overlay/OverlayPreviewBox.vue'
-import { categoryTabs, sortTabs } from '@/types/game'
+import { categoryTabs, sortTabs, type GameCategory, type GameSort } from '@/types/game'
 import { makeGames } from './sampleGames'
 
 const PAGE_SIZE = 9
@@ -20,8 +20,8 @@ const PAGE_SIZE = 9
 const size = ref<'both' | 'full' | 'small'>('both')
 const theme = ref<'light' | 'dark'>('light')
 const data = ref<'basic' | 'last' | 'one' | 'many' | 'empty'>('basic')
-const category = ref('')
-const sort = ref('default')
+const category = ref<GameCategory | null>(null)
+const sort = ref<GameSort>('DEFAULT')
 
 const sizes = [['both', '둘 다'], ['full', '1920×1080'], ['small', '0.3배 (576×324)']] as const
 const themes = [['light', '라이트'], ['dark', '다크']] as const
@@ -83,7 +83,7 @@ watch(theme, applyTheme)
       </div>
       <div class="preset-buttons">
         <button
-          v-for="item in categoryTabs" :key="item.value"
+          v-for="item in categoryTabs" :key="item.label"
           class="btn btn-sm" :class="category === item.value ? 'btn-primary' : 'btn-secondary'"
           @click="category = item.value"
         >{{ item.label }}</button>

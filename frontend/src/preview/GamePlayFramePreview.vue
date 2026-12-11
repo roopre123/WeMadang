@@ -20,9 +20,9 @@ const query = useRoute().query
 useOverlayStore().overlayUrl = '/preview/overlay-idle'
 
 const games: Record<string, Game> = {
-  normal: { id: 1, name: '밸런스 토론', description: '', category: 'debate', screen: 'debate', icon: 'scale', color: 'purple' },
-  long: { id: 2, name: '유튜브 랭킹 퀴즈 시즌2 — 조회수 순위를 맞혀 보는 대규모 퀴즈 대결', description: '', category: 'quiz', screen: 'quiz', icon: 'trophy', color: 'pink' },
-  noicon: { id: 3, name: '아이콘 없는 면담', description: '', category: 'interview', screen: 'interview', icon: '', color: '' },
+  normal: { id: 1, name: '밸런스 토론', description: '', category: 'DEBATE', screen: 'debate', icon: 'scale', color: 'purple' },
+  long: { id: 2, name: '유튜브 랭킹 퀴즈 시즌2 — 조회수 순위를 맞혀 보는 대규모 퀴즈 대결', description: '', category: 'QUIZ', screen: 'quiz', icon: 'trophy', color: 'pink' },
+  noicon: { id: 3, name: '아이콘 없는 면담', description: '', category: 'INTERVIEW', screen: 'interview', icon: '', color: '' },
 }
 const key = String(query.game ?? 'normal')
 const game: Game | null = key === 'loading' ? null : (games[key] ?? games.normal!)
