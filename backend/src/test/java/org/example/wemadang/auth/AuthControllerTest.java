@@ -4,6 +4,7 @@ import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.common.Hasher;
 import org.example.wemadang.config.SecurityConfig;
 import org.example.wemadang.streamer.service.StreamerService;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -17,13 +18,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 
 // [구조] AuthController + 스프링 MVC만 띄움
 @WebMvcTest(controllers = AuthController.class,
@@ -45,7 +49,7 @@ class AuthControllerTest {
     @MockitoBean
     Hasher hasher;
 
-    // 약속 ①② : 로그아웃하면 세션이 지워지고 204
+    // 로그아웃하면 세션이 지워지고 204
     @Test
     void 로그아웃하면_세션이_무효화된다() throws Exception {
         // Given: 로그인된 세션
@@ -68,7 +72,7 @@ class AuthControllerTest {
         assertThat(session.isInvalid()).isTrue();
     }
 
-    // 약속 ③ : 로그인 안 해도 에러 없음
+    // 로그인 안 해도 에러 없음
     @Test
     void 로그인_안한_상태에서도_로그아웃은_성공한다() throws Exception {
         // 로그인 없이 CSRF 토큰만 붙여 POST
@@ -77,7 +81,7 @@ class AuthControllerTest {
                 .andExpect(status().isNoContent());
     }
 
-    // 약속 ④ : GET은 막힘
+    // GET은 막힘
     @Test
     void 로그아웃은_GET으로_호출할_수_없다() throws Exception {
         // Given: 로그인된 세션
@@ -135,6 +139,17 @@ class AuthControllerTest {
 
         // 막혔으니 삭제도 안 불림
         verify(streamerService, never()).withdrawStreamer(anyLong());
+    }
+
+    @Test
+    @DisplayName("회원가입 동의 페이지에서 다시 로그인 버튼을 눌러 진행하면 메인화면으로 이도")
+    void agreePageLoginMainPage() throws Exception {
+        given(chzzkClient.buildLoginBuilder(any())).willReturn("https://chzzk.example/login");
+        mockMvc.perform(get("/auth/chzzk/login?returnToPath=/signup&returnFromPath=/signup"))
+                .andExpect(status().isFound())
+                .andExpect(request().sessionAttribute("loginReturnToPath", "/"))
+                .andExpect(request().sessionAttribute("loginReturnFromPath", "/"));
+
     }
 
 }

@@ -85,6 +85,9 @@ public class AuthController {
                                               HttpServletResponse response) {
         String loginState = (String) session.getAttribute("chzzkOAuthState");
         String returnToPath = (String) session.getAttribute("loginReturnToPath");
+
+        returnToPath = returnToPath.startsWith("/signup") ? "/" : returnToPath;
+
         session.removeAttribute("chzzkOAuthState");
 
         if(code == null || state == null || !state.equals(loginState)) {
@@ -146,7 +149,7 @@ public class AuthController {
     }
 
     private String safeReturnPath(String path) {
-        if(path == null || !path.startsWith("/")) return "/";
+        if(path == null || !path.startsWith("/") || path.startsWith("/signup")) return "/";
         return path;
     }
 
