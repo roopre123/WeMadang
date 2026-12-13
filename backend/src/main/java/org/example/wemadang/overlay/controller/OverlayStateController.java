@@ -31,8 +31,13 @@ public class OverlayStateController {
     public void receiveState(OverlayState state,
                              @AuthenticationPrincipal LoginUser user) {
 
-        if(!OverlayMessageType.GAME_LIST.equals(state.type())){
-            log.warn("[OverlayStateController.receiveState()] : type이 GAME_LIST가 아님 streamerId:{}", user.streamerId());
+        // 통과시킬 조건 먼저 작성 후 반대 걸러내기
+        boolean isGameList = OverlayMessageType.GAME_LIST.equals(state.type());
+        boolean isGameReady = OverlayMessageType.GAME_READY.equals(state.type()) && state.gameId() != null;
+
+        if( !isGameList && !isGameReady ){
+            log.warn("[OverlayStateController.receiveState()] : 받을 수 없는 상태 type:{} gameId:{} streamerId:{}",
+                    state.type(), state.gameId(), user.streamerId());
             return ;
         }
 

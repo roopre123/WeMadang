@@ -28,7 +28,7 @@ class OverlayStateControllerTest {
     void notGameListIsIgnored() {
 
         LoginUser user = new LoginUser(1L, "테스트채널");
-        OverlayState wrongState = new OverlayState(OverlayMessageType.KEY_CHANGED, null, null, null, null);
+        OverlayState wrongState = new OverlayState(OverlayMessageType.KEY_CHANGED, null, null, null, null, null);
 
         controller.receiveState(wrongState, user);
 

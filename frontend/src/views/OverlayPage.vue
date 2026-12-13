@@ -7,10 +7,11 @@ import { createStompClient } from '@/api/stomp'
 
 import OverlayIdle from '@/components/overlay/OverlayIdle.vue'
 import type { Game, GameCategory, GameSort } from '@/types/game'
-import type { GameListMessage, OverlayMessage } from '@/types/overlay'
+import type { GameListMessage, GameReadyMessage, OverlayMessage } from '@/types/overlay'
 
-import { fetchGames } from '@/api/games'
+import { fetchGame, fetchGames } from '@/api/games'
 import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
+import OverlayGameReady from '@/components/overlay/OverlayGameReady.vue'
 
 const key = String(useRoute().params.key)
 const status = ref<'checking' | 'ok' | 'invalid'>('checking')
@@ -26,10 +27,18 @@ const gameList = ref<{
   totalPages: number
 } | null>(null)
 
-// 게임 목록 상태를 받아서 같은 조건으로 목록을 불러와 그림
+// 지금 그릴 게임 첫 화면의 게임. null은 게임 첫 화면이 아님
+const readyGame = ref<Game | null>(null)
+
+// 가장 최근에 시작한 화면의 요청 번호 늦은 예전 응답이 덮지않게
+let latestRequest = 0
+
+// 게임 목록 상태 → 같은 조건으로 목록을 불러와 그림
 async function showGameList(state: GameListMessage) {
+  const myRequest = ++latestRequest // 이 요청의 번호
   try {
-    const result = await fetchGames(state) // 받은 조건 그대로 API에 넘김
+    const result = await fetchGames(state)
+    if (myRequest !== latestRequest) return // 기다리는 사이 더 새 요청이 왔으면 버림
     gameList.value = {
       games: result.games,
       category: state.category,
@@ -37,9 +46,31 @@ async function showGameList(state: GameListMessage) {
       page: state.page,
       totalPages: result.totalPages,
     }
+    readyGame.value = null // 게임 첫 화면은 끔
   } catch (e) {
-    console.error(e) // 못 불러오면 지금 화면 그대로 둠
+    console.error(e) // 못 불러오면 지금 화면 그대로
   }
+}
+
+// 게임 첫 화면 상태이면 게임의 정보를 불러오기
+async function showGameReady(state: GameReadyMessage) {
+  const myRequest = ++latestRequest
+  try {
+    const game = await fetchGame(String(state.gameId))
+
+    if (myRequest !== latestRequest) return
+    if (game === null) return
+
+    readyGame.value = game
+    gameList.value = null // 게임 목록 화면은 끈다
+  } catch (e) {
+    console.error(e)
+  }
+}
+
+function showState(state: GameListMessage | GameReadyMessage) {
+  if (state.type === 'GAME_LIST') showGameList(state)
+  if (state.type === 'GAME_READY') showGameReady(state)
 }
 
 // 서버가 기억해 둔 지금 상태를 받아 와서 그림 (연결될 때마다 부름)
@@ -56,10 +87,10 @@ async function fetchState() {
     if (!res.ok) return // 그 밖의 실패는 지금 화면 그대로
 
     // 응답 모양: { state: 게임 목록 상태 | null }
-    const data: { state: GameListMessage | null } = await res.json()
+    const data: { state: GameListMessage | GameReadyMessage | null } = await res.json()
 
     // 기억된 상태가 있으면 그림. null이면(아직 조작 전, 서버 재시작) 빈 배경 그대로
-    if (data.state) showGameList(data.state)
+    if (data.state) showState(data.state)
   } catch (e) {
     console.error(e)
   }
@@ -78,9 +109,9 @@ function connect() {
         client?.deactivate()
         return
       }
-      if (data.type === 'GAME_LIST') {
-        showGameList(data)
-      }
+
+      // KEY_CHANGED가 아니면 상태에 맞는 게임 송출
+      showState(data)
     })
     // 구독 한 이후 현재 상태 물어보기
     fetchState()
@@ -118,6 +149,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <OverlayGameSelect v-if="status === 'ok' && gameList" v-bind="gameList" />
+  <OverlayGameReady v-if="status === 'ok' && readyGame" :game="readyGame" />
+  <OverlayGameSelect v-else-if="status === 'ok' && gameList" v-bind="gameList" />
   <OverlayIdle v-else :invalid-key="status === 'invalid'" />
 </template>

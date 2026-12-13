@@ -19,9 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -69,14 +67,14 @@ public class GameControllerTest {
     }
 
     @Test
-    @DisplayName("로그인 안 하면 게임 상세는 401")
+    @DisplayName("로그인 안 해도 게임 상세는 볼 수 있음 (송출용 화면이 게임 첫 화면을 그릴 때 씀)")
     void getGameWithoutLogin() throws Exception {
-        // 로그인 없이 상세 호출
+        // 로그인 없이 상세 호출 (OBS는 로그인이 없음)
+        // 가짜 서비스는 따로 정하지 않으면 null을 돌려줌 → 빈 body로 200. 여기선 응답 내용이 아니라 "안 막히는지"만 봄
         mockMvc.perform(get("/games/1"))
-                // HttpStatusEntryPoint가 401만 돌려줌 (팝업·로그인 화면 없음)
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isOk());
 
-        // 시큐리티에서 막혀서 서비스까지 안 감
-        verify(gameService, never()).getGame(anyLong());
+        // 시큐리티를 통과해서 서비스까지 실제로 감
+        verify(gameService).getGame(1L);
     }
 }

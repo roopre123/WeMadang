@@ -7,5 +7,6 @@ public record OverlayState(OverlayMessageType type,
                            GameCategory category,
                            GameSort sort,
                            String keyword,
-                           Integer page) {
+                           Integer page,
+                           Long gameId) {
 }

@@ -10,5 +10,8 @@ public enum OverlayMessageType {
 
     /** 표출 키가 바뀜. 예전 키 채널로 보냄 → 표출 페이지는 "주소가 바뀌었어요" 안내 + 연결 끊기 */
     KEY_CHANGED,
-    GAME_LIST
+    /** 게임 목록 화면 */
+    GAME_LIST,
+    /** 게임 상세 화면 -> 게임 진행 이전 단계 */
+    GAME_READY
 }

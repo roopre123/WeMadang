@@ -32,6 +32,9 @@ public class SecurityConfig {
                         // 게임 목록·단건 : 로그인 없이 공개
                         .requestMatchers(HttpMethod.GET, "/games").permitAll()
 
+                        // 게임 정보 조회 : 송출용 화면에서 필요해 제외함, 어차피 게임 진행은 불가능 하게 할 예정
+                        .requestMatchers(HttpMethod.GET, "/games/{id}").permitAll()
+
                         // 치지직 로그인 시작·콜백 : 로그인하러 가는 길이라 로그인 전이어야 함
                         .requestMatchers("/auth/chzzk/login", "/auth/chzzk/callback").permitAll()
 

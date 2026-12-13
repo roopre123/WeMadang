@@ -2,12 +2,12 @@ import { defineStore } from 'pinia'
 import { createStompClient } from '@/api/stomp'
 
 import type { Client } from '@stomp/stompjs'
-import type { GameListMessage } from '@/types/overlay'
+import type { GameListMessage, GameReadyMessage } from '@/types/overlay'
 import type { SearchParams } from '@/types/game'
 
 export const useControlSocketStore = defineStore('controlSocket', () => {
   let client: Client | null = null
-  let lastState: GameListMessage | null = null
+  let lastState: GameListMessage | GameReadyMessage | null = null
 
   // 통로 열기
   function connect() {
@@ -30,6 +30,12 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     publishLastState()
   }
 
+  //  게임 첫 화면 상태 보내기
+  function sendGameReady(gameId: number) {
+    lastState = { type: 'GAME_READY', gameId }
+    publishLastState()
+  }
+
   // 기억해 둔 상태를 실제로 보냄
   function publishLastState() {
     if (!client?.connected || !lastState) return // 연결 전이면 안 보냄 → 연결되면 onConnect가 보냄
@@ -39,5 +45,5 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     })
   }
 
-  return { connect, disconnect, sendGameList }
+  return { connect, disconnect, sendGameList, sendGameReady }
 })
