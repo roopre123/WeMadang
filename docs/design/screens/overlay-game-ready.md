@@ -1,6 +1,6 @@
 # 송출 화면 : 게임 첫 화면 (준비 중)
 
-- 파일: `src/components/overlay/OverlayGameReady.vue` (표출 페이지 안에서 서버 상태가 "게임 첫 화면"일 때)
+- 파일: `src/components/overlay/OverlayGameReady.vue` (표출 페이지 안에서 서버 상태가 "게임 첫 화면"(`GAME_READY`)일 때. 게임 정보는 표출 페이지가 `GET /api/games/{id}`로 불러와 넘김, `overlay.md`)
 - 와이어프레임: `../wireframes/overlay-game-ready.png`
 - 종류: 표출 화면. design-rules.md "표출 화면 공통" 따름
 - **크기·간격은 와이어프레임 픽셀이 아니라 이 문서 기준**

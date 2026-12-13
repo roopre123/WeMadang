@@ -1,6 +1,6 @@
 # 표출 페이지 (`/overlay/{키}`)
 
-- 파일: `src/views/OverlayPage.vue` (페이지), `src/components/overlay/OverlayIdle.vue` (빈 배경), `src/components/overlay/OverlayGameSelect.vue` (게임 목록)
+- 파일: `src/views/OverlayPage.vue` (페이지), `src/components/overlay/OverlayIdle.vue` (빈 배경), `src/components/overlay/OverlayGameSelect.vue` (게임 목록), `src/components/overlay/OverlayGameReady.vue` (게임 첫 화면)
 - 와이어프레임: 없음. 빈 배경은 `overlay-game-select.md`의 로고·아래 안내 위치를 그대로 씀
 - 종류: 표출 화면 (OBS 브라우저 소스, 방송에 송출). design-rules.md "표출 화면 공통" 따름
 - 주소: 방송 패널의 표출 URL (`http://{프론트 주소}/overlay/{키}`, 키는 소문자 16진수 32자)
@@ -57,7 +57,7 @@ OBS가 여는 페이지. 서버가 알려주는 지금 상태에 따라 송출 �
   - 그 밖의 실패 (서버 꺼짐 등) → 빈 배경 그대로, 5초 뒤 다시 확인
 - 연결될 때마다 (처음 연결 + 끊겼다 다시 연결) 이 순서로 (기획 T-08)
   1. `/topic/overlay/{키}` 구독
-  2. 지금 상태 받기 : 같은 `GET /api/overlay/{키}` → `{ "state": 게임 목록 상태 | null }`
+  2. 지금 상태 받기 : 같은 `GET /api/overlay/{키}` → `{ "state": 게임 목록 상태 | 게임 첫 화면 상태 | null }`
      - 상태 있음 → 그 상태로 그림
      - null → 대기 (빈 배경)
      - 404 → 없는 주소, 연결 끊음
@@ -68,12 +68,16 @@ OBS가 여는 페이지. 서버가 알려주는 지금 상태에 따라 송출 �
   |---|---|---|
   | `KEY_CHANGED` | 주소가 바뀜 | 없는 주소, 연결 끊음 |
   | `GAME_LIST` | 게임 목록 상태 (분류, 정렬, 검색어, 페이지) | 같은 조건으로 `GET /api/games`를 불러 `OverlayGameSelect`로 그림 |
+  | `GAME_READY` | 게임 첫 화면 상태 (`gameId`) | `GET /api/games/{gameId}`로 게임 정보를 불러 `OverlayGameReady`로 그림. 없는 게임·숨긴 게임(404)이면 지금 화면 그대로 |
 
 - `GAME_LIST`에는 조건만 담김. 게임 정보는 표출 페이지가 게임 목록 API로 직접 불러옴 (기획 L-09)
   - 값은 서버와 같은 모양 (분류·정렬 대문자, 전체 = null, 검색어 없음 = ''). 화면도 같은 타입(`src/types/game.ts`)을 써서 받은 조건을 그대로 게임 목록 API에 넘김 (변환 없음, 개발-44)
   - 목록을 못 불러오면 지금 화면 그대로
-- 보내는 쪽 : 조작 화면(게임 목록)이 `/app/overlay/state`로 보냄 → 서버가 기억(메모리, 기획 T-07)하고 `/topic/overlay/{키}`로 전달 (`game-select.md`)
-- 게임 첫 화면 전환은 개발-41
+- `GAME_READY`에도 게임 id만 담김 (L-09와 같은 방식). 게임 상세 API는 로그인 없이 열려 있어야 함 (OBS는 로그인이 없음)
+- 상태를 받을 때마다 API를 한 번 더 부르는데 응답 순서는 보장되지 않음 → 요청 번호를 붙여 가장 최근 요청의 응답만 그림 (목록을 넘기자마자 게임에 들어가도 늦게 온 목록 응답이 게임 첫 화면을 덮지 않게)
+- 보내는 쪽 : 조작 화면이 `/app/overlay/state`로 보냄 → 서버가 기억(메모리, 기획 T-07)하고 `/topic/overlay/{키}`로 전달
+  - 게임 목록 화면 : 들어올 때 + 조건이 바뀔 때 `GAME_LIST` (`game-select.md`)
+  - 게임 화면 : 게임 정보를 받은 뒤에만 `GAME_READY` (`game-play.md`). 없는 게임·불러오기 실패면 안 보내서 송출 화면은 직전 화면 그대로 (기획 U-10)
 
 ## 문구
 - 없는 주소 안내 : 방송 화면 주소가 바뀌었어요. 위마당에서 새 주소를 복사해 OBS에 넣어주세요.
