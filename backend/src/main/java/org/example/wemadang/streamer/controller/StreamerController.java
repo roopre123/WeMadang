@@ -63,7 +63,7 @@ public class StreamerController {
     }
 
     // 딜레이 저장 (있으면 수정 없으면 저장)
-    @PutMapping("delay")
+    @PutMapping("/delay")
     public ResponseEntity<DelayResponse> saveDelay(@RequestBody DelayRequest request,
                                                    @AuthenticationPrincipal LoginUser user) {
 
