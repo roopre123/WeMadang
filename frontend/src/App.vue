@@ -14,12 +14,14 @@ import { useLayoutStore } from '@/stores/layout'
 import { useToastStore } from '@/stores/toast'
 import { useOverlayStore } from '@/stores/overlay'
 import { useControlSocketStore } from '@/stores/controlSocket'
+import { useDelayStore } from '@/stores/delay.ts'
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
 const toast = useToastStore()
 const overlay = useOverlayStore()
 const controlSocket = useControlSocketStore()
+const delay = useDelayStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -114,6 +116,7 @@ watch(
   async (loggedIn) => {
     if (!loggedIn) {
       controlSocket.disconnect()
+      delay.clear()
       return
     }
     overlay.fetchOverlayUrl()
@@ -123,6 +126,7 @@ watch(
     if (route.meta.noFrame) return
 
     controlSocket.connect()
+    delay.fetchDelay()
   },
 )
 </script>
@@ -141,6 +145,7 @@ watch(
       @navigate="onNavigate"
       :wide="layout.wide && layout.panelShown"
       @withdraw="auth.openWithdraw"
+      :delay-value="delay.delayLabel"
     />
 
     <main class="app-main">
