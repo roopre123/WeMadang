@@ -3,24 +3,23 @@ import { defineStore } from 'pinia'
 import { useToastStore } from '@/stores/toast'
 import { csrfHeaders } from '@/api/csrf'
 
-
 export const useOverlayStore = defineStore('overlay', () => {
-
   const overlayUrl = ref('')
   const changeConfirmOpen = ref(false)
   const changeSubmitting = ref(false)
 
   async function fetchOverlayUrl() {
-
-    if(overlayUrl.value){ return }
+    if (overlayUrl.value) {
+      return
+    }
 
     const res = await fetch('/api/streamer/overlayKey')
 
-    if(!res.ok) return
+    if (!res.ok) return
 
     const data = await res.json()
 
-    overlayUrl.value = data.overlayUri
+    overlayUrl.value = makeUrl(data.overlayKey)
   }
 
   function clear() {
@@ -44,7 +43,7 @@ export const useOverlayStore = defineStore('overlay', () => {
   }
 
   function cancelChange() {
-    if(changeSubmitting.value) return
+    if (changeSubmitting.value) return
     changeConfirmOpen.value = false
   }
 
@@ -52,26 +51,30 @@ export const useOverlayStore = defineStore('overlay', () => {
     const toast = useToastStore()
     changeSubmitting.value = true
 
-    try{
+    try {
       const res = await fetch('/api/streamer/overlayKey', {
-        method : 'POST',
-        headers: csrfHeaders()
+        method: 'POST',
+        headers: csrfHeaders(),
       })
 
-      if(!res.ok) {
-        toast.show('주소를 바꾸지 못했어요','error')
+      if (!res.ok) {
+        toast.show('주소를 바꾸지 못했어요', 'error')
         return
       }
 
       const data = await res.json()
-      overlayUrl.value = data.overlayUri
+      overlayUrl.value = makeUrl(data.overlayKey)
       changeConfirmOpen.value = false
       toast.show('주소를 바꿨어요. 새 주소를 OBS에 넣어주세요', 'success')
-    }catch {
+    } catch {
       toast.show('주소를 바꾸지 못했어요', 'error')
-    }finally{
+    } finally {
       changeSubmitting.value = false
     }
+  }
+
+  function makeUrl(key: string) {
+    return location.origin + '/overlay/' + key
   }
 
   return {
@@ -83,6 +86,6 @@ export const useOverlayStore = defineStore('overlay', () => {
     changeSubmitting,
     openChange,
     cancelChange,
-    changeUrl
+    changeUrl,
   }
 })

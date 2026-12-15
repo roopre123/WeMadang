@@ -7,7 +7,6 @@ import org.example.wemadang.overlay.service.OverlayMessageSender;
 import org.example.wemadang.streamer.dto.DelayRequest;
 import org.example.wemadang.streamer.dto.DelayResponse;
 import org.example.wemadang.streamer.service.StreamerService;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -18,11 +17,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/streamer")
 public class StreamerController {
-
-    @Value("${app.front-url}")
-    private String frontUrl;
-
-    private final String OVERLAY_URL = "/overlay";
 
     private final StreamerService streamerService;
 
@@ -39,9 +33,8 @@ public class StreamerController {
     public ResponseEntity<Map<String, Object>> getOverlayKey(@AuthenticationPrincipal LoginUser user) {
         Long id = user.streamerId();
         String overlayKey = streamerService.findOverlayKey(id);
-        String url = frontUrl + OVERLAY_URL + "/" + overlayKey;
 
-        return ResponseEntity.ok(Map.of("overlayUri", url));
+        return ResponseEntity.ok(Map.of("overlayKey", overlayKey));
     }
 
     // 오버레이 키 변경
@@ -50,9 +43,8 @@ public class StreamerController {
         Long id = user.streamerId();
         OverlayKeyChange keys = streamerService.changeOverlayKey(id);
         messageSender.sendKeyChanged(keys.oldKey());
-        String url = frontUrl + OVERLAY_URL + "/" + keys.newKey();
 
-        return ResponseEntity.ok(Map.of("overlayUri", url));
+        return ResponseEntity.ok(Map.of("overlayKey", keys.newKey()));
     }
 
     // 딜레이 조회

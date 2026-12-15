@@ -62,7 +62,7 @@ public class StreamerOverlayKeyControllerTest {
         mockMvc.perform(get("/streamer/overlayKey")
                     .with(authentication(loginUser())))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.overlayUri").value("http://localhost:5173/overlay/" + key));
+                .andExpect(jsonPath("$.overlayKey").value(key));
     }
 
     @Test
@@ -78,7 +78,7 @@ public class StreamerOverlayKeyControllerTest {
                                 .with(authentication(loginUser()))
                                 .with(csrf())
                 ).andExpect(status().isOk())
-                .andExpect(jsonPath("$.overlayUri").value("http://localhost:5173/overlay/" + newKey));
+                .andExpect(jsonPath("$.overlayKey").value(newKey));
 
         // 서비스가 같은 키를 주기로 정해놨으니 키가 변하는건 생각하지 말고 응답하는지만 확인
         verify(messageSender).sendKeyChanged(oldKey);

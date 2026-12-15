@@ -8,14 +8,12 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 export default defineConfig({
   // 백엔드 api 요청  프록시
   server: {
+    host: true,
     proxy: {
-      '/api': { target : 'http://localhost:8080', ws: true }
+      '/api': { target: 'http://localhost:8080', ws: true },
     },
   },
-  plugins: [
-    vue(),
-    vueDevTools(),
-  ],
+  plugins: [vue(), vueDevTools()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
