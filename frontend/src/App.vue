@@ -15,6 +15,7 @@ import { useToastStore } from '@/stores/toast'
 import { useOverlayStore } from '@/stores/overlay'
 import { useControlSocketStore } from '@/stores/controlSocket'
 import { useDelayStore } from '@/stores/delay.ts'
+import BroadcastPanel from '@/components/BroadcastPanel.vue'
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
@@ -111,6 +112,12 @@ const activeLegal = computed(() => {
   return ''
 })
 
+const panelMode = computed(() => route.meta.panel)
+const showPanel = computed(() => !!panelMode.value && auth.loggedIn)
+const panelExpanded = computed(
+  () => showPanel.value && (panelMode.value === 'fixed' || layout.panelOpen),
+)
+
 watch(
   () => auth.loggedIn,
   async (loggedIn) => {
@@ -143,13 +150,38 @@ watch(
       @login="auth.login"
       @logout="onLogout"
       @navigate="onNavigate"
-      :wide="layout.wide && layout.panelShown"
+      :wide="layout.wide && panelExpanded"
       @withdraw="auth.openWithdraw"
       :delay-value="delay.delayLabel"
     />
 
     <main class="app-main">
-      <RouterView v-slot="{ Component }">
+      <!-- 패널 있는 화면 : 왼쪽은 지금 화면, 오른쪽은 방송 패널 -->
+      <!-- 패널이 RouterView 밖에 하나만 있어서, 화면을 옮겨도 패널(미리보기 iframe)은 그대로 남음 -->
+      <div v-if="panelMode" class="panel-page">
+        <div
+          class="container"
+          :class="{ 'panel-layout': panelExpanded, 'is-wide': panelExpanded && layout.wide }"
+        >
+          <!-- 그리드 왼쪽 칸 -->
+          <div class="panel-page-main">
+            <RouterView />
+          </div>
+
+          <!-- 그리드 오른쪽 칸 (접힘이면 퀵메뉴 버튼만, 위치는 .panel-page 기준) -->
+          <BroadcastPanel
+            v-if="showPanel"
+            :open="panelExpanded"
+            :collapsible="panelMode === 'collapsible'"
+            :wide="layout.wide"
+            @toggle="layout.togglePanel"
+            @toggle-wide="layout.toggleWide"
+          />
+        </div>
+      </div>
+
+      <!-- 패널 없는 화면 : 지금 그대로 -->
+      <RouterView v-else v-slot="{ Component }">
         <component
           :is="Component"
           :visit-count="visitCount"
@@ -162,7 +194,7 @@ watch(
       </RouterView>
     </main>
 
-    <AppFooter :wide="layout.wide && layout.panelShown" :active-legal="activeLegal" />
+    <AppFooter :wide="layout.wide && panelExpanded" :active-legal="activeLegal" />
 
     <AppToast
       v-if="toast.visible"

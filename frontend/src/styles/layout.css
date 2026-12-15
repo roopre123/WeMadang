@@ -60,6 +60,18 @@
   align-items: start;
 }
 
+/* 패널 있는 화면 틀 (App.vue). 위아래 48 : 화면과 패널이 같은 높이에서 시작.
+   position: relative : 접힘 퀵메뉴 버튼(.broadcast-quick-wrap)의 기준 (화면 폭 전체) */
+.panel-page {
+  position: relative;
+  padding: var(--space-6) 0;
+}
+
+/* 그리드 왼쪽 칸 : 긴 내용(긴 게임 이름 등)이 칸을 밀어내지 않게 */
+.panel-page-main {
+  min-width: 0;
+}
+
 /* 스크롤해도 헤더 아래 24 지점에 붙어서 따라옴 (푸터에 닿으면 멈춤) */
 .panel-sticky {
   position: sticky;

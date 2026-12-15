@@ -2,7 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 // meta.noFrame: true → App.vue가 공통 프레임(헤더, 푸터, 토스트)을 씌우지 않는다 (미리보기, 표출 페이지 전용)
-
+declare module 'vue-router' {
+  interface RouteMeta {
+    panel?: 'collapsible' | 'fixed'
+  }
+}
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   // 페이지를 옮기면 맨 위부터 보이게 (뒤로 가기면 보던 위치로)
@@ -17,11 +21,12 @@ const router = createRouter({
     {
       path: '/games',
       component: () => import('../views/GameListPage.vue'),
+      meta: { panel: 'collapsible' },
     },
     {
       path: '/games/:id(\\d+)',
       component: () => import('../views/GamePlayPage.vue'),
-      meta: { requiresAuth: true, loginFallback: '/games' },
+      meta: { requiresAuth: true, loginFallback: '/games', panel: 'fixed' },
     },
     {
       path: '/signup',
@@ -168,18 +173,18 @@ const router = createRouter({
     {
       path: '/:pathMatch(.*)*',
       component: () => import('../views/NotFoundPage.vue'),
+      meta: { panel: 'fixed' },
     },
   ],
 })
 
 router.beforeEach(async (to, from) => {
-  if( !to.meta.requiresAuth ) return
+  if (!to.meta.requiresAuth) return
   const auth = useAuthStore()
-  if( !auth.loggedIn ) await auth.fetchMe()
-  if( !auth.loggedIn) {
-
-    const fallback = (to.meta.loginFallback as string) ?? "/"
-    const fromPath = from.matched.length ?  from.fullPath : fallback
+  if (!auth.loggedIn) await auth.fetchMe()
+  if (!auth.loggedIn) {
+    const fallback = (to.meta.loginFallback as string) ?? '/'
+    const fromPath = from.matched.length ? from.fullPath : fallback
     auth.login(to.fullPath, fromPath)
     return from.matched.length ? false : fallback
   }

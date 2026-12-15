@@ -46,6 +46,7 @@ const activePreset = ref(0)
 
 function applyPreset(index: number) {
   const p = presets[index]
+  if (!p) return
   activePreset.value = index
   loggedIn.value = p.loggedIn
   nickname.value = p.nickname

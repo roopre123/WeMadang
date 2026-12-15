@@ -20,8 +20,10 @@
     toggle                — [미리보기 접기] / 퀵메뉴 버튼 클릭
     toggle-wide           — [넓게 보기] / [기본 크기] 클릭
 
-  접힘(퀵메뉴 버튼)일 때는 부모가 position: relative 이고 화면 폭 전체를 차지해야 한다 (layout.css .broadcast-quick-wrap).
-  펼침일 때는 .panel-layout 의 오른쪽 칸에 넣는다.
+  놓이는 곳: App.vue 에 하나만 둔다 (개발-45, broadcast-panel.md "놓이는 곳").
+    .panel-page > .container(.panel-layout) > .panel-page-main(지금 화면) + BroadcastPanel
+  접힘(퀵메뉴 버튼)일 때는 기준이 되는 조상이 .panel-page (position: relative, 화면 폭 전체) 이다 (layout.css .broadcast-quick-wrap).
+  펼침일 때는 .panel-layout 의 오른쪽 칸에 들어간다.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'

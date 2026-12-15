@@ -1,22 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { onMounted, ref } from 'vue'
 import GameSelectView from '@/views/GameSelectView.vue'
 import type { Game, GameCategory, GameSort } from '@/types/game'
 import { fetchGames } from '@/api/games'
 import { useRoute, useRouter } from 'vue-router'
 
-import { useAuthStore } from '@/stores/auth'
-import { useLayoutStore } from '@/stores/layout'
 import { useControlSocketStore } from '@/stores/controlSocket'
 
 const router = useRouter()
 const route = useRoute()
 
-const auth = useAuthStore()
-const layout = useLayoutStore()
 const controlSocket = useControlSocketStore()
-
-const panelOpen = ref(true)
 
 const q = route.query
 
@@ -111,14 +105,6 @@ function syncQuery() {
     },
   })
 }
-
-watchEffect(() => {
-  layout.panelShown = auth.loggedIn && panelOpen.value
-})
-
-onBeforeUnmount(() => {
-  layout.panelShown = false
-})
 </script>
 <template>
   <GameSelectView
@@ -128,16 +114,11 @@ onBeforeUnmount(() => {
     :keyword="keyword"
     :page="page"
     :total-pages="totalPages"
-    :logged-in="auth.loggedIn"
     @change-category="onChangeCategory"
     @change-sort="onChangeSort"
     @search="onSearch"
     @change-page="onChangePage"
     @select-game="onSelectGame"
-    :panel-open="panelOpen"
-    @toggle-panel="panelOpen = !panelOpen"
-    :wide="layout.wide"
-    @toggle-wide="layout.toggleWide"
   >
   </GameSelectView>
 </template>

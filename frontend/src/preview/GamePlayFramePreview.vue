@@ -9,6 +9,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import GamePlayView from '@/views/GamePlayView.vue'
+import BroadcastPanel from '@/components/BroadcastPanel.vue'
 import BalanceDebateScreen from '@/components/games/BalanceDebateScreen.vue'
 import InterviewScreen from '@/components/games/InterviewScreen.vue'
 import { useOverlayStore } from '@/stores/overlay'
@@ -41,17 +42,26 @@ onMounted(() => {
   <div class="app-layout">
     <AppHeader :wide="wide" :logged-in="true" nickname="스트리머" active-menu="게임 목록" />
     <main class="app-main">
-      <GamePlayView
-        :game="game"
-        :connected="query.obs !== 'off'"
-        :wide="wide"
-        @toggle-wide="wide = !wide"
-      >
-        <template v-if="game">
-          <InterviewScreen v-if="screenIsInterview" />
-          <BalanceDebateScreen v-else />
-        </template>
-      </GamePlayView>
+      <!-- App.vue 와 같은 틀 : 게임 화면은 항상 펼침 (meta.panel: 'fixed') -->
+      <div class="panel-page">
+        <div class="container panel-layout" :class="{ 'is-wide': wide }">
+          <div class="panel-page-main">
+            <GamePlayView :game="game">
+              <template v-if="game">
+                <InterviewScreen v-if="screenIsInterview" />
+                <BalanceDebateScreen v-else />
+              </template>
+            </GamePlayView>
+          </div>
+          <BroadcastPanel
+            :open="true"
+            :collapsible="false"
+            :connected="query.obs !== 'off'"
+            :wide="wide"
+            @toggle-wide="wide = !wide"
+          />
+        </div>
+      </div>
     </main>
     <AppFooter :wide="wide" />
   </div>

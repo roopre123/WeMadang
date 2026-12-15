@@ -10,6 +10,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import GameSelectView from '@/views/GameSelectView.vue'
+import BroadcastPanel from '@/components/BroadcastPanel.vue'
 import { useOverlayStore } from '@/stores/overlay'
 import type { GameCategory, GameSort } from '@/types/game'
 import { makeGames } from './sampleGames'
@@ -29,6 +30,9 @@ const keyword = ref(state === 'empty' ? '없는 게임 이름' : '')
 const page = ref(1)
 const panelOpen = ref(state !== 'closed')
 const wide = ref(query.wide === 'on')
+const loggedIn = state !== 'guest'
+// 펼침 = 로그인 + 패널 펼침 (게임 목록은 접기 가능)
+const panelExpanded = computed(() => loggedIn && panelOpen.value)
 
 // 인기순용 가짜 플레이 수 (같으면 정해 둔 순서)
 const plays = (id: number) => (id * 7) % 13
@@ -74,31 +78,43 @@ onMounted(() => {
 <template>
   <div class="app-layout">
     <AppHeader
-      :wide="wide && state !== 'guest' && panelOpen"
-      :logged-in="state !== 'guest'"
+      :wide="wide && panelExpanded"
+      :logged-in="loggedIn"
       nickname="스트리머"
       active-menu="게임 목록"
     />
     <main class="app-main">
-      <GameSelectView
-        :games="games"
-        :category="category"
-        :sort="sort"
-        :keyword="keyword"
-        :page="page"
-        :total-pages="totalPages"
-        :logged-in="state !== 'guest'"
-        :panel-open="panelOpen"
-        :connected="query.obs !== 'off'"
-        :wide="wide"
-        @change-category="onChangeCategory"
-        @change-sort="onChangeSort"
-        @search="onSearch"
-        @change-page="page = $event"
-        @toggle-panel="panelOpen = !panelOpen"
-        @toggle-wide="wide = !wide"
-      />
+      <!-- App.vue 와 같은 틀 : .panel-page > .container(.panel-layout / .is-wide) > .panel-page-main + BroadcastPanel -->
+      <div class="panel-page">
+        <div
+          class="container"
+          :class="{ 'panel-layout': panelExpanded, 'is-wide': panelExpanded && wide }"
+        >
+          <div class="panel-page-main">
+            <GameSelectView
+              :games="games"
+              :category="category"
+              :sort="sort"
+              :keyword="keyword"
+              :page="page"
+              :total-pages="totalPages"
+              @change-category="onChangeCategory"
+              @change-sort="onChangeSort"
+              @search="onSearch"
+              @change-page="page = $event"
+            />
+          </div>
+          <BroadcastPanel
+            v-if="loggedIn"
+            :open="panelOpen"
+            :connected="query.obs !== 'off'"
+            :wide="wide"
+            @toggle="panelOpen = !panelOpen"
+            @toggle-wide="wide = !wide"
+          />
+        </div>
+      </div>
     </main>
-    <AppFooter :wide="wide && state !== 'guest' && panelOpen" />
+    <AppFooter :wide="wide && panelExpanded" />
   </div>
 </template>

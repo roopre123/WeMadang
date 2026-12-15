@@ -9,6 +9,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import ErrorView from '@/views/ErrorView.vue'
+import BroadcastPanel from '@/components/BroadcastPanel.vue'
 import { useOverlayStore } from '@/stores/overlay'
 
 const query = useRoute().query
@@ -32,13 +33,22 @@ onMounted(() => {
   <div class="app-layout">
     <AppHeader :wide="wide && loggedIn" :logged-in="loggedIn" nickname="스트리머" active-menu="" />
     <main class="app-main">
-      <ErrorView
-        :type="type"
-        :logged-in="loggedIn"
-        :connected="query.obs !== 'off'"
-        :wide="wide"
-        @toggle-wide="wide = !wide"
-      />
+      <!-- App.vue 와 같은 틀 : 에러 화면은 로그인 후 항상 펼침 (meta.panel: 'fixed'), 로그인 전엔 패널 없음 -->
+      <div class="panel-page">
+        <div class="container" :class="{ 'panel-layout': loggedIn, 'is-wide': loggedIn && wide }">
+          <div class="panel-page-main">
+            <ErrorView :type="type" />
+          </div>
+          <BroadcastPanel
+            v-if="loggedIn"
+            :open="true"
+            :collapsible="false"
+            :connected="query.obs !== 'off'"
+            :wide="wide"
+            @toggle-wide="wide = !wide"
+          />
+        </div>
+      </div>
     </main>
     <AppFooter :wide="wide && loggedIn" />
   </div>

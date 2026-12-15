@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { type Component, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { type Component, onMounted, ref } from 'vue'
 import { fetchGame } from '@/api/games'
 import type { Game } from '@/types/game'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { useLayoutStore } from '@/stores/layout'
 
 import ErrorView from '@/views/ErrorView.vue'
 import GamePlayView from '@/views/GamePlayView.vue'
@@ -12,8 +10,6 @@ import BalanceDebateScreen from '@/components/games/BalanceDebateScreen.vue'
 import InterviewScreen from '@/components/games/InterviewScreen.vue'
 import { useControlSocketStore } from '@/stores/controlSocket.ts'
 
-const auth = useAuthStore()
-const layout = useLayoutStore()
 const controlSocket = useControlSocketStore()
 
 const router = useRouter()
@@ -44,32 +40,19 @@ async function load() {
 }
 
 onMounted(load)
-
-watchEffect(() => {
-  layout.panelShown = auth.loggedIn
-})
-
-onBeforeUnmount(() => {
-  layout.panelShown = false
-})
 </script>
 <template>
   <game-play-view
     v-if="status === 'loading' || status === 'ok'"
     :game="game"
     @back="router.push('/games')"
-    :wide="layout.wide"
-    @toggle-wide="layout.toggleWide"
   >
     <Component v-if="status === 'ok' && game" :is="screens[game.screen]" />
   </game-play-view>
   <error-view
     v-else
     :type="status === 'notFound' ? 'not-found-game' : 'load-failed'"
-    :logged-in="auth.loggedIn"
     @go-games="router.push('/games')"
     @retry="load"
-    :wide="layout.wide"
-    @toggle-wide="layout.toggleWide"
   />
 </template>

@@ -1,45 +1,33 @@
 <!--
   ErrorView.vue — 공통 에러 화면 (조작 화면)
-  기준: docs/design/screens/error.md, docs/design/screens/broadcast-panel.md
+  기준: docs/design/screens/error.md
   헤더/푸터는 공통 프레임이 그린다. 송출 화면에는 영향 없음.
+  왼쪽 내용만 그린다. 틀(container, 좌우 칸, 넓게 보기)과 방송 패널은 App.vue가 그린다 (개발-45)
 
   props:
     type: 'not-found-page' | 'not-found-game' | 'load-failed'  — 에러 종류
-    loggedIn: boolean      — 로그인 여부 (true면 방송 패널 표시, 접기 없음)
-    connected: boolean     — (방송 패널) OBS 연결 여부
-    wide: boolean          — 넓게 보기 선택 여부 (default: false). 로그인 후에만 의미 있음 (856 / 24 / 896). 화면 조건은 CSS가 판단
 
   emits:
     go-home                — [홈으로] 클릭
     go-games               — [게임 목록으로] 클릭
     retry                  — [다시 시도] 클릭
-    toggle-wide            — (방송 패널) [넓게 보기] / [기본 크기] 클릭
 
   이동과 다시 불러오기는 부모가 처리한다.
 -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { IconCloudOff, IconMapQuestion, IconMoodEmpty } from '@tabler/icons-vue'
-import BroadcastPanel from '@/components/BroadcastPanel.vue'
 
 type ErrorType = 'not-found-page' | 'not-found-game' | 'load-failed'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   type: ErrorType
-  loggedIn?: boolean
-  connected?: boolean
-  wide?: boolean
-}>(), {
-  loggedIn: false,
-  connected: false,
-  wide: false,
-})
+}>()
 
 const emit = defineEmits<{
   'go-home': []
   'go-games': []
   retry: []
-  'toggle-wide': []
 }>()
 
 const contents = {
@@ -65,48 +53,31 @@ const content = computed(() => contents[props.type])
 
 <template>
   <section class="error-view">
-    <div class="container" :class="{ 'panel-layout': loggedIn, 'is-wide': loggedIn && wide }">
+    <div class="error-main">
+      <div class="error-box">
+        <component :is="content.icon" class="error-icon" size="48" stroke="2" />
+        <h1 class="text-subheading error-title">{{ content.title }}</h1>
+        <p class="text-small error-desc">{{ content.desc }}</p>
 
-      <div class="error-main">
-        <div class="error-box">
-          <component :is="content.icon" class="error-icon" size="48" stroke="2" />
-          <h1 class="text-subheading error-title">{{ content.title }}</h1>
-          <p class="text-small error-desc">{{ content.desc }}</p>
-
-          <div class="error-actions">
-            <template v-if="type === 'not-found-page'">
-              <button class="btn btn-secondary btn-md" @click="emit('go-home')">홈으로</button>
-            </template>
-            <template v-else-if="type === 'not-found-game'">
-              <button class="btn btn-secondary btn-md" @click="emit('go-games')">게임 목록으로</button>
-            </template>
-            <template v-else>
-              <button class="btn btn-primary btn-md" @click="emit('retry')">다시 시도</button>
-              <button class="btn btn-secondary btn-md" @click="emit('go-games')">게임 목록으로</button>
-            </template>
-          </div>
+        <div class="error-actions">
+          <template v-if="type === 'not-found-page'">
+            <button class="btn btn-secondary btn-md" @click="emit('go-home')">홈으로</button>
+          </template>
+          <template v-else-if="type === 'not-found-game'">
+            <button class="btn btn-secondary btn-md" @click="emit('go-games')">게임 목록으로</button>
+          </template>
+          <template v-else>
+            <button class="btn btn-primary btn-md" @click="emit('retry')">다시 시도</button>
+            <button class="btn btn-secondary btn-md" @click="emit('go-games')">게임 목록으로</button>
+          </template>
         </div>
       </div>
-
-      <BroadcastPanel
-        v-if="loggedIn"
-        :open="true"
-        :collapsible="false"
-        :connected="connected"
-        :wide="wide"
-        @toggle-wide="emit('toggle-wide')"
-      />
-
     </div>
   </section>
 </template>
 
 <style scoped>
-/* 본문 위 여백 48 (방송 패널 기준). 에러 내용 묶음은 본문 맨 위에서 120 (= 48 + 72) */
-.error-view {
-  padding: var(--space-6) 0;
-}
-
+/* 본문 위 여백 48은 App.vue(.panel-page)가 줌. 에러 내용 묶음은 본문 맨 위에서 120 (= 48 + 72) */
 .error-box {
   display: flex;
   flex-direction: column;

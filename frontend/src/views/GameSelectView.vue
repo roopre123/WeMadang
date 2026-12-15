@@ -1,6 +1,7 @@
 <!--
   GameSelectView.vue — 게임 목록 화면 (조작 화면)
-  screens/game-select.md, screens/broadcast-panel.md
+  screens/game-select.md
+  왼쪽 내용만 그린다. 틀(container, 좌우 칸, 넓게 보기)과 방송 패널은 App.vue가 그린다 (개발-45)
 
   props:
     games: Game[]          — 지금 페이지의 게임 (최대 9개)
@@ -9,10 +10,6 @@
     keyword: string        — 지금 검색어
     page: number           — 지금 페이지 (1부터)
     totalPages: number     — 전체 페이지 수
-    loggedIn: boolean      — 로그인 여부 (방송 패널 표시)
-    panelOpen: boolean     — 방송 패널 펼침 여부
-    wide: boolean          — 넓게 보기 선택 여부 (default: false). 패널이 펼쳐져 있을 때만 적용 (856 / 24 / 896). 화면 조건은 CSS가 판단
-    connected: boolean     — (방송 패널) OBS 연결 여부
 
   emits:
     select-game(id)        — [시작하기] 클릭 (로그인 안 했으면 부모가 로그인으로 보냄)
@@ -20,11 +17,8 @@
     change-sort(value)     — 정렬 버튼 클릭 ('DEFAULT' | 'POPULAR')
     search(keyword)        — 검색칸에서 Enter
     change-page(page)      — 페이지 번호 클릭
-    toggle-panel           — (방송 패널) 접기 / 펼치기
-    toggle-wide            — (방송 패널) [넓게 보기] / [기본 크기] 클릭
 
-  game-select.md의 props 표에는 connected, toggle-panel 이 없다.
-  방송 패널(broadcast-panel.md)에 넘겨주기 위해 추가했다.
+  패널이 펼쳐지면 App.vue의 .panel-layout 안에 들어가서, 아래 style의 .panel-layout 규칙(카드 2열 등)이 적용된다.
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
@@ -35,7 +29,6 @@ import {
   IconChevronsRight,
   IconSearch,
 } from '@tabler/icons-vue'
-import BroadcastPanel from '@/components/BroadcastPanel.vue'
 import GameIcon from '@/components/GameIcon.vue'
 import type { Game } from '@/types/game'
 import {
@@ -55,10 +48,6 @@ const props = withDefaults(
     keyword?: string
     page?: number
     totalPages?: number
-    loggedIn?: boolean
-    panelOpen?: boolean
-    connected?: boolean
-    wide?: boolean
   }>(),
   {
     games: () => [],
@@ -67,10 +56,6 @@ const props = withDefaults(
     keyword: '',
     page: 1,
     totalPages: 1,
-    loggedIn: false,
-    panelOpen: true,
-    connected: false,
-    wide: false,
   },
 )
 
@@ -80,8 +65,6 @@ const emit = defineEmits<{
   'change-sort': [sort: GameSort]
   search: [keyword: string]
   'change-page': [page: number]
-  'toggle-panel': []
-  'toggle-wide': []
 }>()
 
 // 검색칸은 Enter를 눌러야 검색하므로 입력 중인 글자는 따로 들고 있고, 부모가 바꾼 검색어만 따라간다
@@ -99,8 +82,6 @@ function onSearchEnter(event: KeyboardEvent) {
   emit('search', searchText.value)
 }
 
-const withPanel = computed(() => props.loggedIn && props.panelOpen)
-
 const pageNumbers = computed(() => pageWindow(props.page, props.totalPages))
 
 const isFirstPage = computed(() => props.page <= 1)
@@ -109,10 +90,7 @@ const isLastPage = computed(() => props.page >= props.totalPages)
 
 <template>
   <section class="game-select">
-    <div
-      class="container game-select-body"
-      :class="{ 'panel-layout': withPanel, 'is-wide': withPanel && wide }"
-    >
+    <div class="game-select-body">
       <div class="game-select-main">
         <div class="select-title">
           <h1 class="text-heading">게임 목록</h1>
@@ -232,26 +210,11 @@ const isLastPage = computed(() => props.page >= props.totalPages)
           </button>
         </nav>
       </div>
-
-      <BroadcastPanel
-        v-if="loggedIn"
-        :open="panelOpen"
-        :connected="connected"
-        :wide="wide"
-        @toggle="emit('toggle-panel')"
-        @toggle-wide="emit('toggle-wide')"
-      />
     </div>
   </section>
 </template>
 
 <style scoped>
-/* 접힘 퀵메뉴 버튼의 기준 (layout.css .broadcast-quick-wrap) */
-.game-select {
-  position: relative;
-  padding: var(--space-6) 0;
-}
-
 /* 분류 + 정렬 (정렬은 분류 묶음과 사이 32) */
 .filter-buttons {
   display: flex;
