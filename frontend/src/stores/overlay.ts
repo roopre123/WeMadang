@@ -31,7 +31,11 @@ export const useOverlayStore = defineStore('overlay', () => {
     const toast = useToastStore()
 
     try {
-      await navigator.clipboard.writeText(overlayUrl.value)
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(overlayUrl.value)
+      } else {
+        copyByTextarea(overlayUrl.value)
+      }
       toast.show('주소를 복사했어요', 'success')
     } catch {
       toast.show('주소를 복사하지 못했어요', 'error')
@@ -75,6 +79,20 @@ export const useOverlayStore = defineStore('overlay', () => {
 
   function makeUrl(key: string) {
     return location.origin + '/overlay/' + key
+  }
+
+  // 안 보이는 입력칸에 글자를 넣고 선택한 뒤 '복사' 명령을 실행
+  // execCommand는 오래된 기능(deprecated)이지만 http에서도 동작함
+  function copyByTextarea(text: string) {
+    const textarea = document.createElement('textarea')
+    textarea.value = text
+    textarea.style.position = 'fixed' // 화면이 스크롤되지 않게
+    textarea.style.opacity = '0' // 안 보이게
+    document.body.appendChild(textarea)
+    textarea.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(textarea) // 쓰고 바로 지움
+    if (!ok) throw new Error('copy') // 실패하면 위 catch로 → 실패 토스트
   }
 
   return {

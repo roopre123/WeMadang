@@ -24,7 +24,7 @@ chzzk:
   login-url: https://chzzk.naver.com/account-interlock
 
 app:
-  front-url: http://localhost:5173
+  front-url: http://192.168.0.17:5173
 
 server:
   servlet:
