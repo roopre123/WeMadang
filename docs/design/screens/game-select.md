@@ -7,7 +7,7 @@
   - `../wireframes/broadcast-panel-wide.png` 아래 ② : 로그인 후, 패널 펼침 + 넓게 보기
 - 종류: 조작 화면 (일반 웹 화면, 방송에 송출하지 않음)
 - 헤더, 푸터: `common-frame.md` 공통 프레임 사용
-- 방송 패널: `broadcast-panel.md` (로그인 후에만)
+- 방송 패널: `broadcast-panel.md` (로그인 후에만). 패널과 좌우 틀은 `App.vue`가 그림 (라우터 `meta.panel: 'collapsible'`, 개발-45). 이 화면은 왼쪽 내용만
 - 이 화면에 있을 때 표출 화면(OBS)에는 `overlay-game-select.md` 화면이 나감
 - **크기·간격은 와이어프레임 픽셀이 아니라 이 문서와 design-rules.md 기준.** 와이어프레임은 구성만 본다
 
@@ -29,7 +29,7 @@
 - 본문 1200을 왼쪽 **568** / 간격 **24** / 오른쪽 **608**로 나눔
 - 왼쪽 : 위 1~4와 같은 내용. 카드는 **2열 × 5줄 = 9개** (마지막 줄은 1개)
 - 왼쪽 568에서는 분류 + 정렬 + 검색칸이 한 줄에 안 들어가서, 첫 줄 분류 + 정렬, 둘째 줄 검색칸(폭 568 전체). 두 줄 사이 16
-- 오른쪽 : 방송 패널 (`broadcast-panel.md`). 스크롤해도 헤더 아래에 고정
+- 오른쪽 : 방송 패널 (`App.vue`가 그림, `broadcast-panel.md`). 스크롤해도 헤더 아래에 고정
 - 9개가 화면보다 길어지면 **브라우저 스크롤** 사용 (목록 안에 따로 스크롤 만들지 않음)
 
 ### 로그인 후 방송 패널 펼침 + 넓게 보기
@@ -113,11 +113,9 @@
 | 정렬 버튼 클릭 | `change-sort` ('DEFAULT' \| 'POPULAR') |
 | 검색칸에서 Enter | `search` (검색어) |
 | 페이지 번호 클릭 | `change-page` (페이지 번호) |
-| 방송 패널 접기 / 펼치기 | `toggle-panel` |
-| 방송 패널 [넓게 보기] / [기본 크기] | `toggle-wide` |
 
 - 로그인 안 한 상태에서 [시작하기]를 누르면 로그인으로 보냄 (부모가 처리)
-- 방송 패널의 동작은 `broadcast-panel.md`
+- 방송 패널 접기·넓게 보기는 패널이 `App.vue`로 바로 알림 (`broadcast-panel.md` "놓이는 곳"). 이 화면은 emit 없음
 - 방송 패널의 표출 주소·[복사]·[주소 변경]은 패널이 `overlay` 스토어로 직접 처리 (`broadcast-panel.md`). 이 화면은 넘기지 않음
 - 화면에 들어올 때, 그리고 분류·정렬·검색(Enter)·페이지가 바뀔 때 부모(`GameListPage`)가 지금 조건을 `controlSocket` 스토어의 `sendGameList`로 보냄 → 표출 화면이 같은 목록을 그림 (`overlay.md` "서버와 주고받는 것")
   - 로그인 전이면 보내지 않음 (연결 없음). 연결 전이면 기억해 뒀다가 연결되면 보냄. 다시 연결되면 마지막 조건을 다시 보냄
@@ -131,11 +129,8 @@
 | keyword | string | 지금 검색어 |
 | page | number | 지금 페이지 (1부터) |
 | totalPages | number | 전체 페이지 수 |
-| loggedIn | boolean | 로그인 여부 (방송 패널 표시) |
-| panelOpen | boolean | 방송 패널 펼침 여부 |
-| connected | boolean | OBS 연결 여부 (방송 패널로 넘김) |
-| wide | boolean | 넓게 선택 여부 (방송 패널로 넘기고 배치에도 씀. 화면 조건은 CSS가 판단) |
 
+- 패널 관련 props 없음 (예전 loggedIn, panelOpen, connected, wide는 개발-45에서 뺌). 패널이 펼쳐지면 이 화면이 `App.vue`의 `.panel-layout` 안에 들어가서, style의 `.panel-layout ...` 규칙(카드 2열, 검색칸 둘째 줄)과 `.is-wide` 변수(카드 3열, 한 줄)가 적용됨
 - 방송 패널 미리보기는 패널이 표출 페이지 iframe으로 직접 그림 (`broadcast-panel.md`). 이 화면은 넣지 않음 (슬롯 없음)
 - 분류·정렬 값은 서버와 같은 대문자 타입 (`src/types/game.ts`의 GameCategory, GameSort). 화면·주소 쿼리·게임 목록 API·웹소켓에 그대로 씀 (변환 없음, 개발-44)
 - 주소 쿼리 (`?category=QUIZ&sort=POPULAR`)는 정해진 값일 때만 받고, 아니면 전체·기본순으로 열림 (부모 `GameListPage`가 처리)

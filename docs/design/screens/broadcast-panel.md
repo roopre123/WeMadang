@@ -3,11 +3,36 @@
 - 파일: `src/components/BroadcastPanel.vue`
 - 와이어프레임: `../wireframes/game-select-login.png` 오른쪽 (펼침) + 오른쪽 여백의 작은 버튼 (접힘), `../wireframes/broadcast-panel-wide.png` (넓게 보기)
 - 종류: 조작 화면 공통 요소. **로그인 후에만** 보임
-- 쓰는 곳: 게임 목록 화면, 게임 진행 화면
+- 놓이는 곳: `App.vue`에 **하나만** (개발-45). 게임 목록·게임 화면·에러 화면은 패널을 넣지 않고, 라우터 `meta.panel`로 모양만 정함 (아래 "놓이는 곳")
 - **크기·간격은 와이어프레임 픽셀이 아니라 이 문서 기준**
 
 ## 목적
 지금 시청자에게 나가는 송출 화면을 스트리머가 작게 보면서, OBS 연결 상태와 표출 URL을 확인하는 곳
+
+## 놓이는 곳 (App.vue, 개발-45)
+- 패널은 `App.vue`의 `RouterView` 옆에 **하나만** 있음. 화면을 옮겨도 패널(미리보기 iframe)이 그대로 남아서 검은 상자로 깜빡이지 않음
+  - 예전에는 화면마다 패널이 있어서, 화면을 옮기면 iframe이 버려지고 새로 열렸음 (OBS 화면은 원래 안 깜빡임, 스트리머 미리보기만)
+- 화면별 모양은 라우터 `meta.panel` 한 곳에
+
+| 주소 | meta.panel | 패널 |
+|---|---|---|
+| `/games` (게임 목록) | `collapsible` | 로그인하면 보임, 접기 가능 |
+| `/games/:id` (게임 화면, 그 안의 에러 화면) | `fixed` | 로그인하면 보임, 항상 펼침 |
+| 없는 주소 (에러 화면) | `fixed` | 로그인하면 보임, 항상 펼침 |
+| 그 밖 (시작, 약관, 가입 동의) | 없음 | 패널 없음 |
+
+- App.vue 틀 (클래스는 `styles/layout.css`)
+  ```
+  .panel-page                 ← 위아래 48, position: relative (접힘 퀵메뉴 위치 기준, 화면 폭 전체)
+   └ .container               ← 펼침이면 + .panel-layout (568 / 24 / 608), 펼침 + 넓게면 + .is-wide
+      ├ .panel-page-main      ← 지금 화면 (왼쪽 칸, min-width 0)
+      └ BroadcastPanel        ← 로그인했을 때만
+  ```
+- 펼침 = 로그인 + (`fixed`이거나 접기 상태가 펼침). 헤더·푸터 넓게(1776)도 펼침일 때만
+- 접기 상태(`panelOpen`)와 넓게(`wide`)는 `layout` 스토어. 화면을 옮겨도 유지
+- 화면(View)은 왼쪽 내용만 그림. 패널 관련 props·emit 없음. 왼쪽 568·856 배치는 각 화면 style의 `.panel-layout ...` 규칙이 App의 `.panel-layout` 아래에서 적용됨
+- 표출 페이지·미리보기(`meta.noFrame`)에서는 App이 틀을 안 씌워서 패널도 없음 (미리보기 iframe 안에서도 App.vue가 돌기 때문에, 안 막으면 iframe 안에 패널이 또 생김)
+- 미리보기 페이지(-frame)는 App과 같은 틀(`.panel-page` > `.container.panel-layout`)로 화면 옆에 패널을 직접 붙임
 
 ## 펼침
 - 폭 **608** (본문 1200 중 오른쪽. 왼쪽 568 / 간격 24)
@@ -55,7 +80,7 @@
   - 위에서부터 : 연결 상태 점(8px) → 송출 아이콘 `broadcast` 24 → "미리보기" (13px) → 아이콘 `chevron-left` 16 (아이콘은 design-rules.md "아이콘 (공통)")
   - 누르면 다시 펼침
 - 오른쪽 여백이 버튼보다 좁은 화면(**1392 미만**, 본문 1248 + 24 + 72 + 여유) : 같은 버튼을 화면 오른쪽 아래 구석에 떠 있게 (오른쪽 24, 아래 24)
-- **게임 진행 화면에서는 접기 없음** (항상 펼침, [미리보기 접기] 버튼도 숨김)
+- **게임 화면·에러 화면에서는 접기 없음** (`meta.panel: 'fixed'`, 항상 펼침, [미리보기 접기] 버튼도 숨김)
 
 ## 좁은 화면 (768 ~ 1279)
 - 방송 패널은 카드 **위로** 쌓임 (design-rules.md 반응형 규칙)
@@ -64,14 +89,17 @@
 - 접힘 퀵메뉴 버튼은 오른쪽 아래 구석에 떠 있는 버튼
 
 ## 펼침 / 접힘 기억
-- 처음 로그인했을 때는 펼침
-- 이후에는 마지막으로 고른 상태를 브라우저에 기억 (localStorage, 실패해도 펼침으로)
+- 처음은 펼침
+- 접기 상태는 `layout` 스토어 `panelOpen` : 앱을 켜 둔 동안 기억 (게임 화면에 갔다 와도 그대로). 새로고침하면 펼침
+- 브라우저 기억(localStorage)은 나중에 필요하면 (넓게 보기는 브라우저에 기억함)
 
 ## 동작 (emit)
 | 동작 | emit |
 |---|---|
 | [미리보기 접기] / 퀵메뉴 버튼 클릭 | `toggle` |
 | [넓게 보기] / [기본 크기] 클릭 | `toggle-wide` |
+
+- 받는 곳은 `App.vue` 하나 : `toggle` → `layout.togglePanel()`, `toggle-wide` → `layout.toggleWide()`
 
 ## 스토어로 직접 처리 (emit 없음)
 표출 주소, [복사], [주소 변경]은 어느 화면에서든 같으므로 패널이 `overlay` 스토어(`src/stores/overlay.ts`)를 직접 쓴다. 패널을 넣는 화면은 아무것도 넘기지 않는다.
@@ -94,9 +122,9 @@
 ## props
 | 이름 | 타입 | 설명 |
 |---|---|---|
-| open | boolean | 펼침 여부 |
-| connected | boolean | OBS 연결 여부 |
-| collapsible | boolean | 접기 가능 여부 (게임 진행 화면은 false) |
+| open | boolean | 펼침 여부 (App.vue가 위 "펼침" 규칙으로 계산) |
+| connected | boolean | OBS 연결 여부 (아직 안 넘김, 개발-23 OBS 연결 상태 표시에서) |
+| collapsible | boolean | 접기 가능 여부 (`meta.panel`이 `collapsible`일 때만 true) |
 | wide | boolean | 넓게 선택 여부. 화면 조건(안쪽 폭 1824, 높이 800)은 CSS가 판단 |
 
 ## 나중에
