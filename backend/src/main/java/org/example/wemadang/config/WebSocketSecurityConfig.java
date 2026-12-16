@@ -22,8 +22,12 @@ public class WebSocketSecurityConfig {
                 // 주소가 없는 메시지(CONNECT, DISCONNECT, 연결 유지 신호)는 누구나
                 .nullDestMatcher().permitAll()
 
+                // simpSubscribeDestMatchers : 구독은 허용하고 클라이언트가 이 주소로 메세지 보내는건 막는다
                 // 구독은 누구나 가능 하지만 채널 키를 알아야 가능
                 .simpSubscribeDestMatchers("/topic/overlay/*").permitAll()
+
+                // 조작 화면 전용 주소 구독 : 로그인 한 사람만
+                .simpSubscribeDestMatchers("/user/queue/**").authenticated()
 
                 // 서버(컨트롤러)로 보내는 메시지는 로그인한 사람만 (조작 화면)
                 .simpDestMatchers("/app/**").authenticated()

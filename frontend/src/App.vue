@@ -174,6 +174,7 @@ watch(
             :open="panelExpanded"
             :collapsible="panelMode === 'collapsible'"
             :wide="layout.wide"
+            :connected="controlSocket.obsConnected"
             @toggle="layout.togglePanel"
             @toggle-wide="layout.toggleWide"
           />

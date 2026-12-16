@@ -3,6 +3,7 @@ package org.example.wemadang.streamer;
 import org.example.wemadang.auth.LoginUser;
 import org.example.wemadang.config.SecurityConfig;
 import org.example.wemadang.overlay.dto.OverlayKeyChange;
+import org.example.wemadang.overlay.service.ObsConnectionStore;
 import org.example.wemadang.overlay.service.OverlayMessageSender;
 import org.example.wemadang.streamer.controller.StreamerController;
 import org.example.wemadang.streamer.service.StreamerService;
@@ -41,6 +42,9 @@ public class StreamerOverlayKeyControllerTest {
 
     @MockitoBean
     OverlayMessageSender messageSender;
+
+    @MockitoBean
+    ObsConnectionStore obsConnectionStore;
 
     // loginAs()가 만드는 것과 같은 로그인 정보 (streamerId 1)
     private UsernamePasswordAuthenticationToken loginUser() {

@@ -4,16 +4,31 @@ import { createStompClient } from '@/api/stomp'
 import type { Client } from '@stomp/stompjs'
 import type { GameListMessage, GameReadyMessage } from '@/types/overlay'
 import type { SearchParams } from '@/types/game'
+import { ref } from 'vue'
 
 export const useControlSocketStore = defineStore('controlSocket', () => {
   let client: Client | null = null
   let lastState: GameListMessage | GameReadyMessage | null = null
+  const obsConnected = ref(false)
 
   // 통로 열기
   function connect() {
     if (client) return // 이미 열려 있으면 또 열지 않음 (통로 2개 방지)
     client = createStompClient()
-    client.onConnect = () => publishLastState()
+    client.onConnect = () => {
+      client?.subscribe('/user/queue/obs-status', (message) => {
+        const data: { connected: boolean } = JSON.parse(message.body)
+        pushCount++
+        obsConnected.value = data.connected
+      })
+      fetchObsStatus()
+      publishLastState()
+    }
+
+    client.onWebSocketClose = () => {
+      obsConnected.value = false
+    }
+
     client.activate() // 실제 연결 시작 → 101 → CONNECT → CONNECTED
   }
 
@@ -22,6 +37,7 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     client?.deactivate() // 연결 끊고, 자동 재연결도 멈춤
     client = null // 다음 로그인 때 connect()가 다시 열 수 있게 비움
     lastState = null
+    obsConnected.value = false
   }
 
   // 게임 목록 상태 보내기 (화면 조건 그대로. 변환 없음)
@@ -45,5 +61,21 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     })
   }
 
-  return { connect, disconnect, sendGameList, sendGameReady }
+  let pushCount = 0
+
+  async function fetchObsStatus() {
+    const countAtStart = pushCount
+    try {
+      const res = await fetch('/api/streamer/obs-status')
+      if (!res.ok) return
+      const data: { connected: boolean } = await res.json()
+
+      if (countAtStart !== pushCount) return
+      obsConnected.value = data.connected
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  return { connect, disconnect, sendGameList, sendGameReady, obsConnected }
 })

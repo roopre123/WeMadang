@@ -2,7 +2,9 @@ package org.example.wemadang.streamer.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.auth.LoginUser;
+import org.example.wemadang.overlay.dto.ObsStatusResponse;
 import org.example.wemadang.overlay.dto.OverlayKeyChange;
+import org.example.wemadang.overlay.service.ObsConnectionStore;
 import org.example.wemadang.overlay.service.OverlayMessageSender;
 import org.example.wemadang.streamer.dto.DelayRequest;
 import org.example.wemadang.streamer.dto.DelayResponse;
@@ -21,11 +23,14 @@ public class StreamerController {
     private final StreamerService streamerService;
 
     private final OverlayMessageSender messageSender;
+    private final ObsConnectionStore obsConnectionStore;
 
     public StreamerController(StreamerService streamerService,
-                              OverlayMessageSender messageSender) {
+                              OverlayMessageSender messageSender,
+                              ObsConnectionStore obsConnectionStore) {
         this.streamerService = streamerService;
         this.messageSender = messageSender;
+        this.obsConnectionStore = obsConnectionStore;
     }
 
     // 오버레이 키 조회
@@ -44,6 +49,8 @@ public class StreamerController {
         OverlayKeyChange keys = streamerService.changeOverlayKey(id);
         messageSender.sendKeyChanged(keys.oldKey());
 
+        messageSender.sendObsStatus(id, obsConnectionStore.isConnected(keys.newKey()));
+
         return ResponseEntity.ok(Map.of("overlayKey", keys.newKey()));
     }
 
@@ -61,5 +68,13 @@ public class StreamerController {
 
         Integer delayMs = streamerService.saveDelay(user.streamerId(), request.delayMs());
         return ResponseEntity.ok(new DelayResponse(delayMs));
+    }
+
+    // OBS 연결 상태 조회
+    @GetMapping("/obs-status")
+    public ResponseEntity<ObsStatusResponse> getObsStatus(@AuthenticationPrincipal LoginUser user) {
+        String key = streamerService.findOverlayKey(user.streamerId());
+
+        return ResponseEntity.ok(new ObsStatusResponse(obsConnectionStore.isConnected(key)));
     }
 }

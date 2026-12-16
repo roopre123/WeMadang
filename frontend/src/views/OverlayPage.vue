@@ -14,6 +14,9 @@ import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
 import OverlayGameReady from '@/components/overlay/OverlayGameReady.vue'
 
 const key = String(useRoute().params.key)
+
+const isObs = 'obsstudio' in window
+
 const status = ref<'checking' | 'ok' | 'invalid'>('checking')
 let retryTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -100,19 +103,23 @@ function connect() {
   client = createStompClient()
 
   client.onConnect = () => {
-    client?.subscribe('/topic/overlay/' + key, (message) => {
-      const data = JSON.parse(message.body) as OverlayMessage
+    client?.subscribe(
+      '/topic/overlay/' + key,
+      (message) => {
+        const data = JSON.parse(message.body) as OverlayMessage
 
-      // 주소가 변경되면 지금 연결은 더이상 쓸 수 없어져서 다 버림
-      if (data.type === 'KEY_CHANGED') {
-        status.value = 'invalid'
-        client?.deactivate()
-        return
-      }
+        // 주소가 변경되면 지금 연결은 더이상 쓸 수 없어져서 다 버림
+        if (data.type === 'KEY_CHANGED') {
+          status.value = 'invalid'
+          client?.deactivate()
+          return
+        }
 
-      // KEY_CHANGED가 아니면 상태에 맞는 게임 송출
-      showState(data)
-    })
+        // KEY_CHANGED가 아니면 상태에 맞는 게임 송출
+        showState(data)
+      },
+      isObs ? { obs: 'true' } : {},
+    )
     // 구독 한 이후 현재 상태 물어보기
     fetchState()
   }
