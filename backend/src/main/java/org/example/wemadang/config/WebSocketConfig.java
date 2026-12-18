@@ -42,7 +42,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .setTaskScheduler(heartbeatScheduler());
 
         // /app 으로 시작하는 메세지는 컨트롤러(@MessageMapping)가 받아서 /topic으로 발행함
-        // 즉 클라이언트가 /app으로 메세지 발행하는데 직접 못하니 서버에 요청해서 /topic으로 발행
+        // /app/topic 으로 클라이언트가 보내면 MessageMapping 인 /topic으로 보냄
         registry.setApplicationDestinationPrefixes("/app");
     }
 }

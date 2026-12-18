@@ -46,7 +46,7 @@ public class ObsConnectionListener {
         String key = destination.substring(OVERLAY_TOPIC.length());
         store.add(accessor.getSessionId(), accessor.getSubscriptionId(), key);
 
-        // 확인용 로그. 주소(destination)에는 표출 키가 들어 있어서 찍지 않음
+        // 이 키 주인의 조작 화면에 지금 연결 상태 알림
         sendStatus(key);
     }
 
@@ -60,7 +60,7 @@ public class ObsConnectionListener {
         }
     }
 
-    // 이 키의 주인에게 지금 OBS 연결 상태를 보냄
+    // 이 키의 주인에게 지금 OBS 연결 상태 알림
     private void sendStatus(String key) {
         streamerService.findByOverlayKey(key).ifPresent(streamer -> {
             boolean connected = store.isConnected(key);
