@@ -16,6 +16,8 @@ import { useOverlayStore } from '@/stores/overlay'
 import { useControlSocketStore } from '@/stores/controlSocket'
 import { useDelayStore } from '@/stores/delay.ts'
 import BroadcastPanel from '@/components/BroadcastPanel.vue'
+import { useDelayMeasureStore } from '@/stores/delayMeasure.ts'
+import DelayModal from '@/components/DelayModal.vue'
 
 const auth = useAuthStore()
 const layout = useLayoutStore()
@@ -23,6 +25,7 @@ const toast = useToastStore()
 const overlay = useOverlayStore()
 const controlSocket = useControlSocketStore()
 const delay = useDelayStore()
+const delayMeasure = useDelayMeasureStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -124,6 +127,7 @@ watch(
     if (!loggedIn) {
       controlSocket.disconnect()
       delay.clear()
+      delayMeasure.close()
       return
     }
     overlay.fetchOverlayUrl()
@@ -153,6 +157,7 @@ watch(
       :wide="layout.wide && panelExpanded"
       @withdraw="auth.openWithdraw"
       :delay-value="delay.delayLabel"
+      @open-delay="delayMeasure.openModal"
     />
 
     <main class="app-main">
@@ -221,6 +226,27 @@ watch(
         :submitting="overlay.changeSubmitting"
         @cancel="overlay.cancelChange"
         @confirm="overlay.changeUrl"
+      />
+    </AppModal>
+
+    <!-- 딜레이 보정 모달 -->
+    <AppModal :open="delayMeasure.open" @close="delayMeasure.close">
+      <DelayModal
+        :step="delayMeasure.step"
+        :round="delayMeasure.round"
+        :last-seconds="delayMeasure.lastSeconds"
+        :fail-reason="delayMeasure.failReason"
+        :signal="delayMeasure.signal"
+        :connected="controlSocket.obsConnected"
+        @cancel="delayMeasure.close"
+        @start="delayMeasure.start"
+        @seen="delayMeasure.seen"
+        :values="delayMeasure.values"
+        :result="delayMeasure.result"
+        @next="delayMeasure.next"
+        @retry="delayMeasure.retry"
+        @update:result="delayMeasure.updateResult"
+        @save="delayMeasure.save"
       />
     </AppModal>
   </div>
