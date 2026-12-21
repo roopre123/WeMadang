@@ -91,6 +91,16 @@ const router = createRouter({
       meta: { noFrame: true },
     },
     {
+      path: '/preview/delay',
+      component: () => import('../preview/DelayPreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
+      path: '/preview/delay-frame',
+      component: () => import('../preview/DelayFramePreview.vue'),
+      meta: { noFrame: true },
+    },
+    {
       path: '/preview/overlay-idle',
       component: () => import('../preview/OverlayIdlePreview.vue'),
       meta: { noFrame: true },
