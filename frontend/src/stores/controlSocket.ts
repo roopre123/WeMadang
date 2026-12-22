@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { createStompClient } from '@/api/stomp'
 
 import type { Client } from '@stomp/stompjs'
-import type { GameListMessage, GameReadyMessage } from '@/types/overlay'
+import type { DelayMessage, GameListMessage, GameReadyMessage } from '@/types/overlay'
 import type { SearchParams } from '@/types/game'
 import { ref } from 'vue'
 
@@ -61,6 +61,19 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     })
   }
 
+  // [개발-43] 딜레이 보정 단계 보내기. 기억하지 않음 (지난 신호를 나중에 보내면 안 돼서 연결 전이면 버림)
+  function sendDelay(
+    type: DelayMessage['type'],
+    values: number[] | null = null, // 결과일 때만
+    result: number | null = null, // 결과일 때만
+  ) {
+    if (!client?.connected) return
+    client.publish({
+      destination: '/app/delay', // 서버 DelayController @MessageMapping("/delay")
+      body: JSON.stringify({ type, values, result }),
+    })
+  }
+
   let pushCount = 0
 
   async function fetchObsStatus() {
@@ -77,5 +90,5 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     }
   }
 
-  return { connect, disconnect, sendGameList, sendGameReady, obsConnected }
+  return { connect, disconnect, sendGameList, sendGameReady, sendDelay, obsConnected }
 })

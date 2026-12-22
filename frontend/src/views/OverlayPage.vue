@@ -7,11 +7,17 @@ import { createStompClient } from '@/api/stomp'
 
 import OverlayIdle from '@/components/overlay/OverlayIdle.vue'
 import type { Game, GameCategory, GameSort } from '@/types/game'
-import type { GameListMessage, GameReadyMessage, OverlayMessage } from '@/types/overlay'
+import type {
+  DelayMessage,
+  GameListMessage,
+  GameReadyMessage,
+  OverlayMessage,
+} from '@/types/overlay'
 
 import { fetchGame, fetchGames } from '@/api/games'
 import OverlayGameSelect from '@/components/overlay/OverlayGameSelect.vue'
 import OverlayGameReady from '@/components/overlay/OverlayGameReady.vue'
+import DelayOverlay from '@/components/overlay/DelayOverlay.vue' // [개발-43] 딜레이 측정 화면
 
 const key = String(useRoute().params.key)
 
@@ -32,6 +38,16 @@ const gameList = ref<{
 
 // 지금 그릴 게임 첫 화면의 게임. null은 게임 첫 화면이 아님
 const readyGame = ref<Game | null>(null)
+
+// [개발-43] 딜레이 보정 중 보여줄 단계. null이면 측정 중 아님 → 게임 화면
+const delayPhase = ref<'countdown' | 'waiting' | 'signal' | 'result' | null>(null)
+const delayCount = ref(3) // 카운트다운 숫자
+const delayValues = ref<number[]>([]) // 결과: 3회 값
+const delayResult = ref(0) // 결과: 딜레이 값
+
+const DELAY_IDLE_MS = 30000 // 알림이 이만큼 없으면 원래 화면으로
+let countTimer: ReturnType<typeof setInterval> | undefined // 카운트다운 1초 반복
+let delayIdleTimer: ReturnType<typeof setTimeout> | undefined // 30초 안전장치
 
 // 가장 최근에 시작한 화면의 요청 번호 늦은 예전 응답이 덮지않게
 let latestRequest = 0
@@ -76,6 +92,54 @@ function showState(state: GameListMessage | GameReadyMessage) {
   if (state.type === 'GAME_READY') showGameReady(state)
 }
 
+// [개발-43] 딜레이 알림인지 (type 글자가 DELAY_로 시작)
+function isDelayMessage(message: OverlayMessage): message is DelayMessage {
+  return message.type.startsWith('DELAY_')
+}
+
+// [개발-43] 딜레이 화면 끄기 → 게임 화면이 다시 보임
+function endDelay() {
+  clearInterval(countTimer)
+  clearTimeout(delayIdleTimer)
+  delayPhase.value = null
+}
+
+// [개발-43] 딜레이 알림에 맞춰 화면 바꾸기
+function showDelay(message: DelayMessage) {
+  if (message.type === 'DELAY_END') {
+    endDelay()
+    return
+  }
+
+  // 알림을 받을 때마다 30초를 새로 셈 (조작 화면이 끊겨도 갇히지 않게)
+  clearTimeout(delayIdleTimer)
+  delayIdleTimer = setTimeout(endDelay, DELAY_IDLE_MS)
+  clearInterval(countTimer) // 이전 카운트다운이 돌고 있으면 멈춤
+
+  if (message.type === 'DELAY_COUNTDOWN') {
+    delayCount.value = 3
+    delayPhase.value = 'countdown'
+    countTimer = setInterval(() => {
+      if (delayCount.value > 1)
+        delayCount.value-- // 3 → 2 → 1
+      else clearInterval(countTimer) // 1에서 멈춤 (다음은 대기 알림이 바꿈)
+    }, 1000)
+    return
+  }
+  if (message.type === 'DELAY_WAITING') {
+    delayPhase.value = 'waiting'
+    return
+  }
+  if (message.type === 'DELAY_SIGNAL') {
+    delayPhase.value = 'signal'
+    return
+  }
+  // DELAY_RESULT
+  delayValues.value = message.values ?? []
+  delayResult.value = message.result ?? 0
+  delayPhase.value = 'result'
+}
+
 // 서버가 기억해 둔 지금 상태를 받아 와서 그림 (연결될 때마다 부름)
 async function fetchState() {
   try {
@@ -115,7 +179,13 @@ function connect() {
           return
         }
 
-        // KEY_CHANGED가 아니면 상태에 맞는 게임 송출
+        // [개발-43] 딜레이 보정 알림 → 딜레이 화면 (게임 상태는 건드리지 않음)
+        if (isDelayMessage(data)) {
+          showDelay(data)
+          return
+        }
+
+        // 남은 건 게임 화면 알림 → 상태에 맞는 게임 송출
         showState(data)
       },
       isObs ? { obs: 'true' } : {},
@@ -151,12 +221,21 @@ onMounted(checkKey)
 
 onBeforeUnmount(() => {
   clearTimeout(retryTimer)
+  endDelay() // [개발-43] 딜레이 타이머 정리
   // 연결 끊고 다시 연결도 멈춤
   client?.deactivate()
 })
 </script>
 <template>
-  <OverlayGameReady v-if="status === 'ok' && readyGame" :game="readyGame" />
+  <!-- [개발-43] 측정 중이면 딜레이 화면이 게임 화면보다 먼저 -->
+  <DelayOverlay
+    v-if="status === 'ok' && delayPhase"
+    :phase="delayPhase"
+    :count="delayCount"
+    :values="delayValues"
+    :result="delayResult"
+  />
+  <OverlayGameReady v-else-if="status === 'ok' && readyGame" :game="readyGame" />
   <OverlayGameSelect v-else-if="status === 'ok' && gameList" v-bind="gameList" />
   <OverlayIdle v-else :invalid-key="status === 'invalid'" />
 </template>
