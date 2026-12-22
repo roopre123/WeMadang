@@ -13,5 +13,15 @@ public enum OverlayMessageType {
     /** 게임 목록 화면 */
     GAME_LIST,
     /** 게임 상세 화면 -> 게임 진행 이전 단계 */
-    GAME_READY
+    GAME_READY,
+    /** 딜레이 보정: 카운트다운 시작 (표출 페이지가 3 → 2 → 1을 스스로 셈) */
+    DELAY_COUNTDOWN,
+    /** 딜레이 보정: 회색 대기 박스 */
+    DELAY_WAITING,
+    /** 딜레이 보정: 주황 신호 박스 "지금!" */
+    DELAY_SIGNAL,
+    /** 딜레이 보정: 결과 (values, result) */
+    DELAY_RESULT,
+    /** 딜레이 보정 끝 → 측정 전 화면으로 */
+    DELAY_END
 }

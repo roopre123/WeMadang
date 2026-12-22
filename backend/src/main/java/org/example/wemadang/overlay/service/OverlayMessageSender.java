@@ -1,9 +1,6 @@
 package org.example.wemadang.overlay.service;
 
-import org.example.wemadang.overlay.dto.ObsStatusResponse;
-import org.example.wemadang.overlay.dto.OverlayMessage;
-import org.example.wemadang.overlay.dto.OverlayMessageType;
-import org.example.wemadang.overlay.dto.OverlayState;
+import org.example.wemadang.overlay.dto.*;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
@@ -37,5 +34,10 @@ public class OverlayMessageSender {
                 String.valueOf(streamerId),
                 OBS_STATUS,
                 new ObsStatusResponse(connected));
+    }
+
+    // 딜레이 보정 정보 전달
+    public void sendDelay(String key, DelayMessage message) {
+        messagingTemplate.convertAndSend(TOPIC + key, message);
     }
 }
