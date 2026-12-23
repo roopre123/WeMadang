@@ -236,7 +236,6 @@ watch(
         :round="delayMeasure.round"
         :last-seconds="delayMeasure.lastSeconds"
         :fail-reason="delayMeasure.failReason"
-        :signal="delayMeasure.signal"
         :connected="controlSocket.obsConnected"
         @cancel="delayMeasure.close"
         @start="delayMeasure.start"

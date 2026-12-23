@@ -1,7 +1,7 @@
 <!--
   DelayModal.vue — 딜레이 보정 모달 내용 (공통 프레임의 AppModal 안에 넣어 쓴다)
   기준: docs/design/screens/delay.md
-  모달 열고 닫기, 측정 진행(카운트다운, 신호, 시간 재기), 저장, 토스트는 부모가 처리한다.
+  모달 열고 닫기, 측정 진행(카운트다운, 시간 재기), 저장, 토스트는 부모가 처리한다.
   이 컴포넌트는 props로 받은 단계를 그리고 emit만 보낸다.
 
   store:
@@ -11,12 +11,10 @@
     step: 'intro' | 'countdown' | 'waiting' | 'success' | 'fail' | 'result' — 지금 단계 (default: 'intro')
     round: number         — 회차 1 ~ 3 (default: 1)
     lastSeconds: number   — 방금 회차 결과. success 단계에서 씀 (default: 0)
-    failReason: 'too-early' | 'timeout' — 실패 이유. fail 단계에서 씀 (default: 'too-early')
+    failReason: 'too-early' | 'timeout' | 'error' — 실패 이유. fail 단계에서 씀 (default: 'too-early')
     values: number[]      — 3회 측정값. result 단계에서 씀 (default: [])
     result: number        — 평균(소수점 한 자리). result 단계에서 수정 가능 (default: 0)
     connected: boolean    — OBS 연결 여부. intro 안내에 점과 글자로 보여줌. 참고용이라 [측정]을 막지 않음 (default: false)
-    signal: boolean       — 개발-03 임시 신호. waiting 단계에서 false면 회색 박스, true면 주황 박스 (default: false)
-                            개발-43에서 신호를 표출 화면으로 옮기면 이 props와 신호 박스를 지운다
 
   emits:
     cancel                — [취소] 클릭
@@ -31,7 +29,7 @@
     <AppModal :open="open" @close="open = false">
       <DelayModal
         :step="step" :round="round" :last-seconds="last" :fail-reason="reason"
-        :values="values" :result="result" :connected="connected" :signal="signal"
+        :values="values" :result="result" :connected="connected"
         @cancel="open = false" @start="..." @seen="..." @next="..." @retry="..."
         @update:result="result = $event" @save="..."
       />
@@ -47,11 +45,10 @@ const props = withDefaults(defineProps<{
   step?: Step
   round?: number
   lastSeconds?: number
-  failReason?: 'too-early' | 'timeout'
+  failReason?: 'too-early' | 'timeout' | 'error'
   values?: number[]
   result?: number
   connected?: boolean
-  signal?: boolean
 }>(), {
   step: 'intro',
   round: 1,
@@ -60,7 +57,6 @@ const props = withDefaults(defineProps<{
   values: () => [],
   result: 0,
   connected: false,
-  signal: false,
 })
 
 const emit = defineEmits<{
@@ -151,15 +147,10 @@ function onSave() {
       <p class="text-body delay-lead">방송 화면을 봐주세요.</p>
     </template>
 
-    <!-- #3 대기, #4 신호 (모달은 같은 화면) -->
+    <!-- #3 대기, #4 신호 (모달은 같은 화면. 신호는 표출 화면에만 나온다) -->
     <template v-else-if="step === 'waiting'">
       <h3 class="text-heading delay-title">{{ roundTitle }}</h3>
       <p class="text-body delay-lead">방송화면에서 주황색이 되면 아래 버튼을 클릭해주세요.</p>
-
-      <!-- 개발-03 임시 신호. 개발-43에서 표출 화면으로 옮기면 이 박스를 지운다 -->
-      <div class="delay-signal" :class="signal ? 'signal-on' : 'signal-wait'">
-        {{ signal ? '지금!' : '곧 신호가 뜹니다.' }}
-      </div>
 
       <div class="delay-actions delay-actions-center">
         <button class="btn btn-primary btn-md" @click="emit('seen')">보였어요</button>
@@ -181,6 +172,10 @@ function onSave() {
       <div class="delay-fail">
         <template v-if="failReason === 'too-early'">
           <p class="text-subheading">너무 빨라요, 다시할게요.</p>
+        </template>
+        <template v-else-if="failReason === 'error'">
+          <p class="text-subheading">측정하지 못했어요, 다시할게요.</p>
+          <p class="text-body">연결 상태를 확인해주세요.</p>
         </template>
         <template v-else>
           <p class="text-subheading">15초 동안 신호가 안 왔어요.</p>
@@ -295,28 +290,6 @@ function onSave() {
 
 .delay-actions-center {
   justify-content: center;
-}
-
-/* 개발-03 임시 신호 박스. 개발-43에서 지움 */
-.delay-signal {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 96px;
-  margin-bottom: var(--space-4);
-  border-radius: var(--radius-btn);
-  font-size: var(--font-size-subheading);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-heading);
-  color: var(--color-on-signal);
-}
-
-.signal-wait {
-  background: var(--color-signal-wait);
-}
-
-.signal-on {
-  background: var(--color-signal-on);
 }
 
 .delay-fail {
