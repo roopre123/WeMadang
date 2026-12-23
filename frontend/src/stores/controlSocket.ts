@@ -10,6 +10,8 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
   let client: Client | null = null
   let lastState: GameListMessage | GameReadyMessage | null = null
   const obsConnected = ref(false)
+  // 걸린 시간이 오면 부를 함수. null이면 기다리는 답이 없음
+  let onDelaySecond: ((second: number | null) => void) | null = null
 
   // 통로 열기
   function connect() {
@@ -20,6 +22,13 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
         const data: { connected: boolean } = JSON.parse(message.body)
         pushCount++
         obsConnected.value = data.connected
+      })
+      // 서버가 잰 시간 받기 (서버 DelaySeenResponse)
+      client?.subscribe('/user/queue/delay', (message) => {
+        const data: { second: number | null } = JSON.parse(message.body)
+        const callback = onDelaySecond
+        onDelaySecond = null // 답은 한 번만 받음
+        callback?.(data.second) // 기다리는 답이 없으면 아무 일도 안 함
       })
       fetchObsStatus()
       publishLastState()
@@ -73,6 +82,13 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
       body: JSON.stringify({ type, values, result }),
     })
   }
+  // [보였어요] 보내기. 답이 오면 callback에 초를 넘김. 연결이 없어 못 보내면 false
+  function sendDelaySeen(callback: (second: number | null) => void) {
+    if (!client?.connected) return false
+    onDelaySecond = callback // 답이 올 때까지 기억
+    client.publish({ destination: '/app/delay/seen' }) // 본문 없음
+    return true
+  }
 
   let pushCount = 0
 
@@ -90,5 +106,13 @@ export const useControlSocketStore = defineStore('controlSocket', () => {
     }
   }
 
-  return { connect, disconnect, sendGameList, sendGameReady, sendDelay, obsConnected }
+  return {
+    connect,
+    disconnect,
+    sendGameList,
+    sendGameReady,
+    sendDelay,
+    obsConnected,
+    sendDelaySeen,
+  }
 })
