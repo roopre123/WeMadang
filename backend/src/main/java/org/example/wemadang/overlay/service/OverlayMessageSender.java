@@ -11,6 +11,7 @@ public class OverlayMessageSender {
 
     // 조작 화면 개인 주소
     private static final String OBS_STATUS = "/queue/obs-status";
+    private static final String DELAY = "/queue/delay";
 
 
     private final SimpMessagingTemplate messagingTemplate;
@@ -40,4 +41,14 @@ public class OverlayMessageSender {
     public void sendDelay(String key, DelayMessage message) {
         messagingTemplate.convertAndSend(TOPIC + key, message);
     }
+
+    // 딜레이 측정 시간 전송
+    public void sendDelaySignalTime(Long streamerId, Double time) {
+        messagingTemplate.convertAndSendToUser(
+                String.valueOf(streamerId),
+                DELAY,
+                new DelaySeenResponse(time));
+    }
+
+
 }
