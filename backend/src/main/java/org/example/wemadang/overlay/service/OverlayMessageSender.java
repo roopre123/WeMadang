@@ -51,4 +51,7 @@ public class OverlayMessageSender {
     }
 
 
+    public void sendIdle(String key) {
+        messagingTemplate.convertAndSend(TOPIC + key, new OverlayMessage(OverlayMessageType.IDLE));
+    }
 }

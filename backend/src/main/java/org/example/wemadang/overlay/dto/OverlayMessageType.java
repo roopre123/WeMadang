@@ -23,5 +23,7 @@ public enum OverlayMessageType {
     /** 딜레이 보정: 결과 (values, result) */
     DELAY_RESULT,
     /** 딜레이 보정 끝 → 측정 전 화면으로 */
-    DELAY_END
+    DELAY_END,
+    /** 조작 화면이 끊긴 지 30초 → 빈 배경 */
+    IDLE
 }

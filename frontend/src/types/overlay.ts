@@ -9,7 +9,7 @@ import type { SearchParams } from '@/types/game'
  */
 export type OverlayMessage =
   /** 표출 키가 바뀜 → "주소가 바뀌었어요" 안내 + 연결 끊기 (OverlayPage) */
-  { type: 'KEY_CHANGED' } | GameListMessage | GameReadyMessage | DelayMessage
+  { type: 'KEY_CHANGED' } | { type: 'IDLE' } | GameListMessage | GameReadyMessage | DelayMessage
 
 /** 게임 목록 상태. 백엔드 overlay/dto/OverlayState.java 와 필드 이름, 값(대문자)을 똑같이 맞출 것 */
 export type GameListMessage = { type: 'GAME_LIST' } & SearchParams

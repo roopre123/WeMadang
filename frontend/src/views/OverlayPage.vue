@@ -88,8 +88,20 @@ async function showGameReady(state: GameReadyMessage) {
 }
 
 function showState(state: GameListMessage | GameReadyMessage) {
+  clearTimeout(idleTimer) // 추가
+
   if (state.type === 'GAME_LIST') showGameList(state)
   if (state.type === 'GAME_READY') showGameReady(state)
+}
+const IDLE_MS = 30000 // 서버가 지금 화면을 모를 때 기다리는 시간
+let idleTimer: ReturnType<typeof setTimeout> | undefined
+
+// 게임 화면을 비움 → 빈 배경이 보임
+function showIdle() {
+  clearTimeout(idleTimer)
+  latestRequest++ // 불러오던 게임 응답이 늦게 와서 다시 그리지 않게
+  gameList.value = null
+  readyGame.value = null
 }
 
 // [개발-43] 딜레이 알림인지 (type 글자가 DELAY_로 시작)
@@ -142,6 +154,7 @@ function showDelay(message: DelayMessage) {
 
 // 서버가 기억해 둔 지금 상태를 받아 와서 그림 (연결될 때마다 부름)
 async function fetchState() {
+  const requestAtStart = latestRequest
   try {
     const res = await fetch('/api/overlay/' + encodeURIComponent(key))
 
@@ -155,9 +168,13 @@ async function fetchState() {
 
     // 응답 모양: { state: 게임 목록 상태 | null }
     const data: { state: GameListMessage | GameReadyMessage | null } = await res.json()
+    if (requestAtStart !== latestRequest) return
 
+    clearTimeout(idleTimer)
     // 기억된 상태가 있으면 그림. null이면(아직 조작 전, 서버 재시작) 빈 배경 그대로
     if (data.state) showState(data.state)
+    // 서버가 모름(재시작 등) → 지금 화면을 두고 30초 기다렸다가 빈 배경
+    else idleTimer = setTimeout(showIdle, IDLE_MS)
   } catch (e) {
     console.error(e)
   }
@@ -176,6 +193,11 @@ function connect() {
         if (data.type === 'KEY_CHANGED') {
           status.value = 'invalid'
           client?.deactivate()
+          return
+        }
+
+        if (data.type === 'IDLE') {
+          showIdle()
           return
         }
 
@@ -221,7 +243,8 @@ onMounted(checkKey)
 
 onBeforeUnmount(() => {
   clearTimeout(retryTimer)
-  endDelay() // [개발-43] 딜레이 타이머 정리
+  endDelay()
+  clearTimeout(idleTimer)
   // 연결 끊고 다시 연결도 멈춤
   client?.deactivate()
 })
