@@ -6,6 +6,8 @@ public record ChzzkAuthResponse<T>(int code, String message, T content) {
                                String tokenType, String expiresIn) {}
 
     public record UsersMe(String channelId, String channelName){}
+
+    public record SessionUrl(String url){}
 }
 
 
