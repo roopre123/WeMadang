@@ -113,10 +113,10 @@ public class ChzzkClient {
                     ).retrieve()
                     .body(new ParameterizedTypeReference<ChzzkAuthResponse<ChzzkAuthResponse.SessionUrl>>() {});
         }catch (RestClientResponseException e){
-            throw new ChzzkApiException("사용자 채팅 연결 주소 요청 실패 : "+e.getMessage(), e);
+            throw new ChzzkApiException("채팅 연결 주소 HTTP 오류 : "+e.getMessage(), e);
         }
-        if(res == null || res.code() != 200 || res.content() == null) {
-            throw new ChzzkApiException("사용자 채팅 연결 주소 요청 실패 : " + (res == null ? "응답없음" : res.message()));
+        if(res == null || res.code() != 200 || res.content() == null || res.content().url() == null) {
+            throw new ChzzkApiException("채팅 연결 주소 요청 실패 : " + (res == null ? "응답없음" : res.message()));
         }
         return res.content();
     }
