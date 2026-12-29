@@ -120,4 +120,23 @@ public class ChzzkClient {
         }
         return res.content();
     }
+
+    public void subscribeChat(String accessToken, String sessionKey) {
+
+        ChzzkAuthResponse<Object> res;
+        try{
+            res = client.post()
+                    .uri("/open/v1/sessions/events/subscribe/chat?sessionKey={key}",sessionKey)
+                    .headers(headers -> headers.setBearerAuth(accessToken))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ChzzkAuthResponse<Object>>() {});
+
+        }catch (RestClientResponseException e){
+            throw new ChzzkApiException("채팅 구독 HTTP 오류 : "+e.getMessage(), e);
+        }
+
+        if(res == null || res.code() != 200){
+            throw new ChzzkApiException("채팅 구독 실패 : " + (res == null ? "응답없음" : res.message()));
+        }
+    }
 }

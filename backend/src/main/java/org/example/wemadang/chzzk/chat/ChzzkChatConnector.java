@@ -4,7 +4,9 @@ import io.socket.client.IO;
 import io.socket.client.Socket;
 import io.socket.engineio.client.transports.WebSocket;
 import lombok.extern.slf4j.Slf4j;
+import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.common.ChzzkApiException;
+import org.json.JSONObject;
 import org.springframework.stereotype.Component;
 
 import java.net.URISyntaxException;
@@ -13,8 +15,14 @@ import java.net.URISyntaxException;
 @Component
 public class ChzzkChatConnector {
 
+    private final ChzzkClient client;
+
+    public ChzzkChatConnector(ChzzkClient client) {
+        this.client = client;
+    }
+
     // 치지직 채팅 서버에 연결
-    public void connect(String url, Long streamerId) {
+    public void connect(String url, Long streamerId, String accessToken) {
         // 1. 연결 설정
         IO.Options options = new IO.Options();
         options.reconnection = false;                          // 끊겨도 저절로 다시 연결하지 않음
@@ -42,7 +50,56 @@ public class ChzzkChatConnector {
         socket.on(Socket.EVENT_DISCONNECT, args ->
                 log.info("치지직 채팅 끊김 streamerId:{} 이유:{}", streamerId, args[0]));
 
+        socket.on("SYSTEM", args -> onSystem(args[0], streamerId, accessToken));
+
+        socket.on("CHAT", args -> {
+            onChat(args[0], streamerId);
+        });
+
         // 4. 연결 시작
         socket.connect();
+    }
+
+    // 치지직 웹소켓 연결 후 세션키 정보 받기
+    private void onSystem(Object message, Long streamerId, String accessToken) {
+        try {
+            JSONObject json = new JSONObject(message.toString());
+            String type = json.getString("type");
+
+            switch (type) {
+                // 웹 소켓 연결 됨
+                case "connected" -> {
+                    String sessionKey = json.getJSONObject("data").getString("sessionKey");
+                    client.subscribeChat(accessToken, sessionKey);
+                }
+                // 채팅 구독됨
+                case "subscribed" -> log.info("채팅 구독됨 streamerId:{}", streamerId);
+
+                // 그 외 나머지
+                default -> log.info("치지직 안내 type:{} streamerId:{}", type, streamerId);
+            }
+        } catch (ChzzkApiException e) {
+            // 채팅 구독 실패 하위 클래스에서 에러 위로 던져줌
+            log.warn("채팅 구독 실패 streamerId:{} 이유:{}", streamerId, e.getMessage());
+        } catch (RuntimeException e) {
+            log.warn("치지직 안내 처리 실패 streamerId:{} 에러:{}", streamerId, e.getClass().getSimpleName());
+        }
+    }
+
+    // 치지직 채팅 구독 이후 메세지 받기
+    private void onChat(Object message, Long streamerId) {
+        try{
+            JSONObject json = new JSONObject(message.toString());
+
+            String content = json.getString("content");
+
+            JSONObject profile = json.getJSONObject("profile");
+            String nickname = profile.getString("nickname");
+            String userRole = profile.getString("userRoleCode");
+
+            log.info("streamerId: {}, chatNickName: {}, content: {}", streamerId, nickname, content);
+        } catch (RuntimeException e) {
+            log.warn("채팅 처리 실패 streamerId:{} 에러:{}", streamerId, e.getClass().getSimpleName());
+        }
     }
 }

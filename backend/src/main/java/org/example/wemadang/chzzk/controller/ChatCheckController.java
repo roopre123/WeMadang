@@ -33,6 +33,6 @@ public class ChatCheckController {
             return;
         }
         ChzzkAuthResponse.SessionUrl res = chzzkClient.getSessionUrl(accessToken);
-        chatConnector.connect(res.url(), user.streamerId());
+        chatConnector.connect(res.url(), user.streamerId(), accessToken);
     }
 }
