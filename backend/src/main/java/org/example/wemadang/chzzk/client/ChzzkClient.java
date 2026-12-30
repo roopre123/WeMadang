@@ -102,6 +102,7 @@ public class ChzzkClient {
         return res.content();
     }
 
+    // 치지직 사용자 세션 키 요청
     public ChzzkAuthResponse.SessionUrl getSessionUrl(String accessToken){
 
         ChzzkAuthResponse<ChzzkAuthResponse.SessionUrl> res;
@@ -121,6 +122,7 @@ public class ChzzkClient {
         return res.content();
     }
 
+    // 치지직 채팅 구독
     public void subscribeChat(String accessToken, String sessionKey) {
 
         ChzzkAuthResponse<Object> res;
@@ -137,6 +139,24 @@ public class ChzzkClient {
 
         if(res == null || res.code() != 200){
             throw new ChzzkApiException("채팅 구독 실패 : " + (res == null ? "응답없음" : res.message()));
+        }
+    }
+
+    // 치지직 채팅 구독 취소 (사용 안함)
+    public void unSubscribeChat(String accessToken, String sessionKey) {
+        ChzzkAuthResponse<Object> res;
+        try{
+            res = client.post()
+                    .uri("/open/v1/sessions/events/unsubscribe/chat?sessionKey={key}", sessionKey)
+                    .headers(headers -> headers.setBearerAuth(accessToken))
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ChzzkAuthResponse<Object>>() {});
+        }catch (RestClientResponseException e){
+            throw new ChzzkApiException("채팅 구독 취소 HTTP 오류 : "+e.getMessage(), e);
+        }
+
+        if(res == null || res.code() != 200){
+            throw new ChzzkApiException("채팅 구독 취소 실패 : " + (res == null ? "응답없음" : res.message()));
         }
     }
 }

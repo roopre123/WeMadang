@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse;
+import org.example.wemadang.chzzk.service.ChzzkChatService;
 import org.example.wemadang.common.ChzzkApiException;
 import org.example.wemadang.common.Hasher;
 import org.example.wemadang.overlay.service.OverlayStateStore;
@@ -45,6 +46,7 @@ public class AuthController {
     private final StreamerService streamerService;
     private final Hasher hasher;
     private final OverlayStateStore overlayStore;
+    private final ChzzkChatService chatService;
 
     // SecurityContext를 세션에 저장 조회하는 도구
     // Security가 다음 요청 때 같은 세션 키에서 꺼내 로그인 상태를 알아냄
@@ -54,11 +56,13 @@ public class AuthController {
     public AuthController(ChzzkClient chzzkClient,
                           StreamerService streamerService,
                           Hasher hasher,
-                          OverlayStateStore overlayStore) {
+                          OverlayStateStore overlayStore,
+                          ChzzkChatService chatService) {
         this.hasher = hasher;
         this.chzzkClient = chzzkClient;
         this.streamerService = streamerService;
         this.overlayStore = overlayStore;
+        this.chatService = chatService;
     }
 
     // 치지직 로그인 화면
@@ -283,6 +287,7 @@ public class AuthController {
         Long id = user.streamerId();
         streamerService.withdrawStreamer(id);
         overlayStore.delete(id);
+        chatService.stop(id);
         // 세션 통째로 삭제 (시큐리티 로그인 정보, 토큰, hex 전부 같이 사라짐)
         session.invalidate();
         return ResponseEntity.ok(Map.of("redirect", "/?withdraw=ok"));
