@@ -7,6 +7,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse;
 import org.example.wemadang.chzzk.service.ChzzkChatService;
+import org.example.wemadang.chzzk.token.ChzzkToken;
+import org.example.wemadang.chzzk.token.ChzzkTokenService;
 import org.example.wemadang.common.ChzzkApiException;
 import org.example.wemadang.common.Hasher;
 import org.example.wemadang.overlay.service.OverlayStateStore;
@@ -47,6 +49,7 @@ public class AuthController {
     private final Hasher hasher;
     private final OverlayStateStore overlayStore;
     private final ChzzkChatService chatService;
+    private final ChzzkTokenService tokenService;
 
     // SecurityContext를 세션에 저장 조회하는 도구
     // Security가 다음 요청 때 같은 세션 키에서 꺼내 로그인 상태를 알아냄
@@ -57,12 +60,14 @@ public class AuthController {
                           StreamerService streamerService,
                           Hasher hasher,
                           OverlayStateStore overlayStore,
-                          ChzzkChatService chatService) {
+                          ChzzkChatService chatService,
+                          ChzzkTokenService tokenService) {
         this.hasher = hasher;
         this.chzzkClient = chzzkClient;
         this.streamerService = streamerService;
         this.overlayStore = overlayStore;
         this.chatService = chatService;
+        this.tokenService = tokenService;
     }
 
     // 치지직 로그인 화면
@@ -119,13 +124,13 @@ public class AuthController {
             // 처음 로그인 했는지 아닌지 파악
             Optional<Streamer> result = streamerService.findByChannelHash(channelHash);
 
-
+            Instant expiresAt = Instant.now().plusSeconds(Long.parseLong(token.expiresIn()));
             // 세션 정보 저장
             request.changeSessionId();
             session.setAttribute("channelName", user.channelName());
             session.setAttribute("accessToken", token.accessToken());
             session.setAttribute("refreshToken", token.refreshToken());
-            session.setAttribute("tokenExpiresAt", Instant.now().plusSeconds(Long.parseLong(token.expiresIn())));
+            session.setAttribute("tokenExpiresAt", expiresAt);
 
             // 처음 회원가입 하는 사람은 동의 화면으로 감
             if (result.isEmpty()){
@@ -139,6 +144,8 @@ public class AuthController {
             session.removeAttribute("channelName");
             // Security에 로그인 저장
             loginAs(streamer.getId(), user.channelName(), request, response);
+            tokenService.save(streamer.getId(), new ChzzkToken(token.accessToken(),
+                    token.refreshToken(), expiresAt));
 
 //            session.setAttribute("streamerId", streamer.getId());
 
@@ -197,6 +204,9 @@ public class AuthController {
                                                            HttpServletRequest request,
                                                            HttpServletResponse response) {
         String hex = (String) session.getAttribute("hex");
+        String accessToken = (String) session.getAttribute("accessToken");
+        String refreshToken = (String) session.getAttribute("refreshToken");
+        Instant expiresAt = (Instant) session.getAttribute("tokenExpiresAt");
 
         if(hex == null || hex.isBlank()){
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -209,6 +219,8 @@ public class AuthController {
 //            session.setAttribute("streamerId", streamer.getId());
             request.changeSessionId();
             loginAs(streamer.getId(), (String) session.getAttribute("channelName"), request, response);
+            tokenService.save(streamer.getId(), new ChzzkToken(accessToken,
+                    refreshToken, expiresAt));
 
             String redirectionPath = withResult(returnToPath, "signup=ok");
 
@@ -288,6 +300,7 @@ public class AuthController {
         streamerService.withdrawStreamer(id);
         overlayStore.delete(id);
         chatService.stop(id);
+        tokenService.remove(id);
         // 세션 통째로 삭제 (시큐리티 로그인 정보, 토큰, hex 전부 같이 사라짐)
         session.invalidate();
         return ResponseEntity.ok(Map.of("redirect", "/?withdraw=ok"));

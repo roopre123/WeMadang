@@ -3,6 +3,7 @@ package org.example.wemadang.chzzk.client;
 import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse;
 import org.example.wemadang.chzzk.client.dto.ChzzkAuthResponse.TokenRequest;
+import org.example.wemadang.chzzk.token.ChzzkToken;
 import org.example.wemadang.common.ChzzkApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -158,5 +159,31 @@ public class ChzzkClient {
         if(res == null || res.code() != 200){
             throw new ChzzkApiException("채팅 구독 취소 실패 : " + (res == null ? "응답없음" : res.message()));
         }
+    }
+
+    // 치지직 AccessToken 갱신
+    public ChzzkAuthResponse.TokenRequest refreshToken(ChzzkToken token) {
+        ChzzkAuthResponse<ChzzkAuthResponse.TokenRequest> res;
+        Map<String, String> param = Map.of(
+                "grantType","refresh_token",
+                "refreshToken",token.refreshToken(),
+                "clientId",clientId,
+                "clientSecret",clientSecret
+        );
+        try{
+            res = client.post()
+                    .uri("/auth/v1/token")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(param)
+                    .retrieve()
+                    .body(new ParameterizedTypeReference<ChzzkAuthResponse<TokenRequest>>() {});
+        } catch (RestClientResponseException e) {
+            throw new ChzzkApiException("AccessToken 갱신 HTTP 오류 : " + e.getMessage(), e);
+        }
+
+        if(res == null || res.code() != 200 || res.content() == null) {
+            throw new ChzzkApiException("AccessToken 갱신 실패 : " + (res == null ? "응답없음" : res.message()));
+        }
+        return res.content();
     }
 }

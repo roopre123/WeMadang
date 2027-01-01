@@ -21,14 +21,7 @@ public class ChatCheckController {
     @GetMapping("/check/chat/start")
     public void startChat(@AuthenticationPrincipal LoginUser user,
                          HttpSession session) {
-
-        String accessToken = (String) session.getAttribute("accessToken");
-
-        if(accessToken == null || accessToken.isEmpty()){
-            log.warn("[ChatCheckController.startChat()] : accessToken이 없습니다.");
-            return;
-        }
-        chatService.start(accessToken,user.streamerId());
+        chatService.start(user.streamerId());
     }
 
     @GetMapping("/check/chat/stop")

@@ -2,6 +2,7 @@ package org.example.wemadang.auth;
 
 import org.example.wemadang.chzzk.client.ChzzkClient;
 import org.example.wemadang.chzzk.service.ChzzkChatService;
+import org.example.wemadang.chzzk.token.ChzzkTokenService;
 import org.example.wemadang.common.Hasher;
 import org.example.wemadang.config.SecurityConfig;
 import org.example.wemadang.overlay.service.OverlayStateStore;
@@ -55,6 +56,9 @@ class AuthControllerTest {
 
     @MockitoBean
     ChzzkChatService chatService;
+
+    @MockitoBean
+    ChzzkTokenService chzzkTokenService;
 
     // 로그아웃하면 세션이 지워지고 204
     @Test

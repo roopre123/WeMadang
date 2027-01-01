@@ -116,6 +116,7 @@ public class ChzzkChatConnector {
             // 채팅 메세지 받아서 이벤트 발행
             eventPublisher.publishEvent(new ChatMessage(streamerId, senderChannelId,
                     nickname, isStreamer, content,  messageTime));
+            log.info("채팅 받음 {}: {}", nickname, content);
         } catch (RuntimeException e) {
             log.warn("채팅 처리 실패 streamerId:{} 에러:{}", streamerId, e.getClass().getSimpleName());
         }

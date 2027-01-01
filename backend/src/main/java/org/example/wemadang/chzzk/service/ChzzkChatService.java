@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.wemadang.auth.LoginUser;
 import org.example.wemadang.chzzk.chat.ChzzkChatConnector;
 import org.example.wemadang.chzzk.client.ChzzkClient;
+import org.example.wemadang.chzzk.token.ChzzkTokenService;
 import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.event.LogoutSuccessEvent;
 import org.springframework.stereotype.Service;
@@ -19,16 +20,21 @@ public class ChzzkChatService {
     private final Map<Long, Socket> chatSession = new ConcurrentHashMap<>();
 
     private final ChzzkChatConnector chatConnector;
+    private final ChzzkTokenService tokenService;
     private final ChzzkClient client;
 
-    public ChzzkChatService(ChzzkChatConnector chatConnector, ChzzkClient client) {
+    public ChzzkChatService(ChzzkChatConnector chatConnector,
+                            ChzzkClient client,
+                            ChzzkTokenService tokenService) {
         this.chatConnector = chatConnector;
         this.client = client;
+        this.tokenService = tokenService;
     }
 
     // 채팅 연결 시작
-    public void start(String accessToken, Long streamerId) {
+    public void start(Long streamerId) {
         chatSession.computeIfAbsent(streamerId, id -> {
+            String accessToken = tokenService.getAccessToken(streamerId);
             String url = client.getSessionUrl(accessToken).url();
             return chatConnector.connect(url, streamerId, accessToken,
                     close -> chatSession.remove(streamerId, close));
